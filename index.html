@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f1923">
+<title>Inventory System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1923;--surface:#1a2535;--surface2:#243044;--border:#2e3f57;--accent:#00c896;--accent2:#0097ff;--warn:#ffaa00;--danger:#ff4d6d;--purple:#c084fc;--text:#e8eef5;--muted:#7a8fa6;--font:'IBM Plex Sans Thai',sans-serif;--mono:'IBM Plex Mono',monospace;--r:12px;--rsm:8px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:84px}
+input,select,button,textarea{font-family:var(--font)}
+.topbar{position:sticky;top:0;z-index:100;background:var(--bg);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;gap:10px}
+.tlogo{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--accent);white-space:nowrap}
+.ttitle{font-size:14px;font-weight:600;flex:1}
+.sync-btn{padding:6px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;color:var(--muted);font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:5px;white-space:nowrap;transition:all .2s}
+.sync-btn.syncing{color:var(--accent);border-color:var(--accent);animation:pulse 1s ease-in-out infinite}
+.sync-btn.synced{color:var(--accent);border-color:var(--accent)}
+.sync-btn.error{color:var(--danger);border-color:var(--danger)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.tclock{font-family:var(--mono);font-size:11px;color:var(--muted);white-space:nowrap}
+.page{display:none;padding:16px}.page.active{display:block}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:100;background:var(--surface);border-top:1px solid var(--border);display:flex}
+.nbtn{flex:1;padding:10px 2px 13px;background:none;border:none;cursor:pointer;font-size:10px;font-weight:500;color:var(--muted);border-top:2px solid transparent;transition:all .2s}
+.nbtn .ni{font-size:19px;display:block;margin-bottom:2px}
+.nbtn.active{color:var(--accent);border-top-color:var(--accent)}
+.slabel{font-size:10px;font-weight:600;letter-spacing:1.2px;color:var(--muted);text-transform:uppercase;margin:18px 0 8px}
+.slabel:first-child{margin-top:0}
+.tgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:4px}
+.tbtn{padding:8px 2px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rsm);cursor:pointer;font-size:10px;font-weight:500;color:var(--muted);text-align:center;line-height:1.3;transition:all .18s}
+.tbtn .ti{font-size:18px;display:block;margin-bottom:3px}
+.tbtn.active{border-color:var(--c,var(--accent));color:var(--c,var(--accent));background:color-mix(in srgb,var(--c,var(--accent)) 12%,transparent)}
+.tbtn[data-t="IN"]{--c:var(--accent)}.tbtn[data-t="SALE"]{--c:var(--accent2)}.tbtn[data-t="REQUISITION"]{--c:var(--warn)}.tbtn[data-t="RETURN"]{--c:var(--purple)}.tbtn[data-t="ADJUST"]{--c:var(--muted)}
+.swrap{position:relative}
+.sicon{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:16px;pointer-events:none}
+.sinput{width:100%;padding:12px 46px 12px 40px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);color:var(--text);font-size:15px;outline:none;transition:border-color .2s}
+.sinput:focus{border-color:var(--accent)}.sinput::placeholder{color:var(--muted)}
+.scanbtn{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:6px 8px;color:var(--accent2);font-size:16px;cursor:pointer}
+.drop{position:absolute;z-index:300;width:100%;top:calc(100% + 4px);background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.5);display:none;max-height:280px;overflow-y:auto}
+.drop.open{display:block}
+.di{padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--border)}.di:last-child{border-bottom:none}.di:active{background:var(--border)}
+.dc{font-family:var(--mono);font-size:10px;color:var(--accent)}.dn{font-size:13px;font-weight:500;margin:2px 0}.dm{font-size:11px;color:var(--muted)}
+.pcard{background:var(--surface);border:1.5px solid var(--accent);border-radius:var(--r);padding:12px 14px;display:none;margin-top:8px}
+.pcard.show{display:block}
+.pc-code{font-family:var(--mono);font-size:10px;color:var(--accent)}.pc-name{font-size:14px;font-weight:600;margin:3px 0}.pc-meta{font-size:11px;color:var(--muted)}
+.pc-stats{margin-top:8px;padding-top:8px;border-top:1px solid var(--border);display:flex;gap:16px}
+.pcs label{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}.pcs span{font-family:var(--mono);font-size:16px;font-weight:500;display:block}
+.ok{color:var(--accent)}.wn{color:var(--warn)}.bd{color:var(--danger)}
+.qwrap{position:relative}.qlabel{position:absolute;top:5px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:600;letter-spacing:1px;color:var(--muted);text-transform:uppercase;white-space:nowrap}
+.qinput{width:100%;height:54px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);color:var(--text);font-family:var(--mono);font-size:24px;font-weight:500;text-align:center;outline:none;transition:border-color .2s}
+.qinput:focus{border-color:var(--accent)}
+.uchips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.uchip{padding:7px 13px;background:var(--surface);border:1.5px solid var(--border);border-radius:20px;cursor:pointer;font-size:13px;font-weight:500;color:var(--muted);transition:all .15s}
+.uchip.active{background:color-mix(in srgb,var(--accent) 15%,transparent);border-color:var(--accent);color:var(--accent)}
+.bprev{background:var(--surface2);border:1px solid var(--border);border-radius:var(--rsm);padding:9px 12px;font-size:12px;color:var(--muted);display:none;align-items:center;gap:8px;margin-top:8px}
+.bprev span.v{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:500}
+.fi{width:100%;padding:12px 14px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);color:var(--text);font-size:14px;outline:none;transition:border-color .2s}
+.fi:focus{border-color:var(--accent2)}.fi::placeholder{color:var(--muted)}
+select.fi option{background:var(--surface2)}
+.job-panel{background:var(--surface);border:1.5px solid var(--warn);border-radius:var(--r);padding:13px 14px;margin-top:4px}
+.job-badge{display:inline-flex;align-items:center;gap:5px;background:color-mix(in srgb,var(--warn) 12%,transparent);border:1px solid var(--warn);border-radius:6px;padding:3px 9px;font-size:11px;font-weight:600;color:var(--warn);margin-bottom:11px}
+.njwrap{background:var(--surface2);border:1px solid var(--border);border-radius:var(--rsm);padding:11px 13px;margin-top:8px;display:none}
+.njwrap.open{display:block}
+.njtitle{font-size:11px;font-weight:600;color:var(--accent2);margin-bottom:9px;letter-spacing:.5px}
+.njrow{display:flex;gap:8px;margin-bottom:8px}.njrow:last-child{margin-bottom:0}
+.njrow .fi{font-size:13px;padding:9px 12px}
+.addjbtn{padding:8px 14px;background:var(--accent2);border:none;border-radius:var(--rsm);color:#fff;font-size:12px;font-weight:600;cursor:pointer}
+.canceljbtn{padding:8px 12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--rsm);color:var(--muted);font-size:12px;cursor:pointer}
+.subbtn{width:100%;padding:15px;margin-top:24px;background:var(--accent);border:none;border-radius:var(--r);color:#0a1a14;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s}
+.subbtn:active{transform:scale(.98)}.subbtn:disabled{background:var(--border);color:var(--muted);cursor:not-allowed}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--surface2);border:1px solid var(--accent);border-radius:28px;padding:10px 20px;font-size:13px;font-weight:500;opacity:0;transition:all .28s;pointer-events:none;white-space:nowrap;z-index:9999;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{border-color:var(--danger);color:var(--danger)}.toast.suc{border-color:var(--accent);color:var(--accent)}
+.sovl{display:none;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.93);flex-direction:column;align-items:center;justify-content:center}
+.sovl.open{display:flex}
+.sbox{width:240px;height:240px;border-radius:16px;overflow:hidden;border:2px solid var(--accent);position:relative}
+.sbox video{width:100%;height:100%;object-fit:cover}
+.sline{position:absolute;width:100%;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);animation:sm 2s ease-in-out infinite}
+@keyframes sm{0%,100%{top:8%}50%{top:86%}}
+.smanual{margin-top:12px;display:flex;gap:8px}
+.smanual input{padding:9px 12px;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--mono);font-size:13px;outline:none;width:148px}
+.smanual button{padding:9px 14px;background:var(--accent2);border:none;border-radius:8px;color:#fff;font-size:12px;font-weight:600;cursor:pointer}
+.scls{margin-top:12px;padding:10px 26px;background:var(--surface);border:1px solid var(--border);border-radius:26px;color:var(--text);cursor:pointer;font-size:13px}
+/* stock */
+.si{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:7px;display:flex;align-items:center;gap:12px;cursor:pointer}
+.si:active{background:var(--surface2)}
+.sibadge{width:40px;height:40px;border-radius:9px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:17px}
+.siinfo{flex:1;min-width:0}.sicode{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.siname{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.siqty{text-align:right;flex-shrink:0}.sinum{font-family:var(--mono);font-size:16px;font-weight:600}.siunit{font-size:11px;color:var(--muted)}
+.bok{background:color-mix(in srgb,var(--accent) 14%,transparent)}.bwn{background:color-mix(in srgb,var(--warn) 14%,transparent)}.bbd{background:color-mix(in srgb,var(--danger) 14%,transparent)}
+/* history */
+.txi{background:var(--surface);border-left:3px solid var(--c,var(--border));border-radius:0 var(--r) var(--r) 0;padding:10px 14px;margin-bottom:7px}
+.txrow{display:flex;justify-content:space-between;align-items:center}
+.txtype{font-size:11px;font-weight:700;letter-spacing:.5px;color:var(--c,var(--muted))}.txqty{font-family:var(--mono);font-size:14px;font-weight:600}
+.txname{font-size:12px;margin:3px 0 1px}.txmeta{font-size:11px;color:var(--muted)}
+.txjob{display:inline-flex;align-items:center;gap:4px;background:color-mix(in srgb,var(--warn) 14%,transparent);border:1px solid var(--warn);border-radius:4px;padding:2px 6px;font-size:10px;font-weight:600;color:var(--warn);margin-top:3px}
+/* jobs */
+.jcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 15px;margin-bottom:9px}
+.jch{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:7px}
+.jcid{font-family:var(--mono);font-size:10px;color:var(--accent2)}.jcname{font-size:14px;font-weight:600;margin:2px 0}.jcsite{font-size:11px;color:var(--muted)}
+.jbadge{padding:3px 9px;border-radius:18px;font-size:10px;font-weight:600;white-space:nowrap}
+.jbo{background:color-mix(in srgb,var(--warn) 15%,transparent);color:var(--warn);border:1px solid var(--warn)}
+.jbd{background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent);border:1px solid var(--accent)}
+.jstats{display:flex;gap:14px;padding-top:9px;border-top:1px solid var(--border);margin-top:7px}
+.jstat label{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.jstat span{font-family:var(--mono);font-size:13px;font-weight:500;display:block;margin-top:1px}
+.jtbl{margin-top:9px}
+.jtblhdr{display:flex;justify-content:space-between;font-size:9px;color:var(--muted);padding-bottom:4px;border-bottom:1px solid var(--border)}
+.jitem{display:flex;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:11px}
+.jitem:last-child{border-bottom:none}
+.ji-nm{flex:1;color:var(--text);padding-right:8px;line-height:1.3}
+.ji-out{font-family:var(--mono);color:var(--danger);min-width:55px;text-align:right}
+.ji-ret{font-family:var(--mono);color:var(--purple);min-width:50px;text-align:right}
+.ji-net{font-family:var(--mono);font-weight:600;color:var(--warn);min-width:60px;text-align:right}
+.dlate{color:var(--danger);font-weight:600}
+/* ── SETTINGS ── */
+.settings-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.settings-title{font-size:12px;font-weight:600;color:var(--accent2);margin-bottom:12px;letter-spacing:.5px;text-transform:uppercase}
+.url-status{font-size:11px;margin-top:6px;padding:6px 10px;border-radius:6px;display:none}
+.url-status.ok{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);display:block}
+.url-status.err{background:color-mix(in srgb,var(--danger) 12%,transparent);color:var(--danger);display:block}
+.pending-badge{background:color-mix(in srgb,var(--warn) 14%,transparent);border:1px solid var(--warn);color:var(--warn);border-radius:20px;padding:2px 8px;font-size:10px;font-weight:600}
+/* ── EXPORT ── */
+.rpt-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:10px}
+.rpt-title{font-size:13px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:7px}
+.rpt-row{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.rpt-row .fi{font-size:13px;padding:9px 12px;flex:1;min-width:120px}
+.exp-btn{padding:11px 18px;border:none;border-radius:var(--rsm);font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .2s;white-space:nowrap}
+.exp-csv{background:var(--accent);color:#0a1a14}
+.exp-print{background:var(--accent2);color:#fff}
+.exp-btn:active{transform:scale(.97)}
+/* print styles */
+@media print{
+  .topbar,.bottom-nav,.no-print{display:none!important}
+  body{background:white;color:black;padding:0}
+  .print-area{display:block!important}
+  .print-area *{color:black!important;background:white!important;border-color:#ccc!important}
+  table{width:100%;border-collapse:collapse;font-size:11px}
+  th,td{border:1px solid #ccc;padding:5px 7px;text-align:left}
+  th{background:#f0f0f0!important;font-weight:600}
+  .page-break{page-break-after:always}
+  h2{font-size:14px;margin:12px 0 6px}
+  .print-hdr{text-align:center;margin-bottom:20px}
+}
+.print-area{display:none}
+.sfilt{width:100%;padding:12px 14px 12px 40px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);color:var(--text);font-size:14px;outline:none;margin-bottom:12px}
+.sfilt:focus{border-color:var(--accent2)}.sfilt::placeholder{color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:36px 20px;font-size:13px}
+
+
+/* ── CATEGORY BROWSE ── */
+.cat-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.cat-chip{padding:6px 12px;background:var(--surface);border:1.5px solid var(--border);border-radius:20px;cursor:pointer;font-size:12px;font-weight:500;color:var(--muted);transition:all .15s;white-space:nowrap}
+.cat-chip.active{background:color-mix(in srgb,var(--accent2) 14%,transparent);border-color:var(--accent2);color:var(--accent2)}
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:4px}
+.cat-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--rsm);padding:10px 12px;cursor:pointer;transition:all .15s}
+.cat-item:active{background:var(--surface2)}
+.cat-item-code{font-family:var(--mono);font-size:9px;color:var(--accent)}
+.cat-item-name{font-size:12px;font-weight:500;margin:2px 0;line-height:1.3}
+.cat-item-stock{font-size:10px;color:var(--muted)}
+.cat-item-stock span{font-family:var(--mono)}
+.browse-toggle{display:flex;gap:6px;margin-bottom:10px}
+.bt-btn{flex:1;padding:8px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rsm);color:var(--muted);font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;font-family:var(--font)}
+.bt-btn.active{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+
+/* ── MODE TOGGLE ── */
+.mode-toggle{display:flex;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:4px;gap:4px;margin-bottom:16px}
+.mode-btn{flex:1;padding:9px 8px;border:none;border-radius:9px;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;color:var(--muted);background:none}
+.mode-btn.active{background:var(--surface2);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+/* ── PREFILL BAR ── */
+.prefill-bar{background:color-mix(in srgb,var(--accent) 8%,transparent);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);border-radius:var(--rsm);padding:8px 12px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;font-size:11px}
+.prefill-bar span{color:var(--muted)}.prefill-bar strong{color:var(--accent);font-size:12px}
+.prefill-bar button{background:none;border:none;color:var(--accent2);font-size:11px;cursor:pointer;font-family:var(--font);padding:0}
+/* ── BATCH MODE ── */
+.batch-header{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);padding:14px}
+.batch-items{margin-top:12px}
+.batch-row{background:var(--surface);border:1px solid var(--border);border-radius:var(--rsm);padding:11px 13px;margin-bottom:8px}
+.batch-row.draft{border-color:var(--accent2);background:color-mix(in srgb,var(--accent2) 5%,transparent)}
+.br-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.br-prod{flex:1;min-width:0}
+.br-code{font-family:var(--mono);font-size:10px;color:var(--accent)}
+.br-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0}
+.br-qty{font-family:var(--mono);font-size:15px;font-weight:600;color:var(--warn);white-space:nowrap;text-align:right}
+.br-unit{font-size:10px;color:var(--muted);text-align:right}
+.br-actions{display:flex;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
+.br-del{padding:5px 10px;background:none;border:1px solid var(--danger);border-radius:6px;color:var(--danger);font-size:11px;cursor:pointer;font-family:var(--font)}
+.br-dup{padding:5px 10px;background:none;border:1px solid var(--accent2);border-radius:6px;color:var(--accent2);font-size:11px;cursor:pointer;font-family:var(--font)}
+.br-base{font-size:10px;color:var(--muted);margin-top:3px}
+.add-item-btn{width:100%;padding:12px;background:none;border:1.5px dashed var(--border);border-radius:var(--r);color:var(--muted);font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;font-family:var(--font);margin-bottom:10px}
+.add-item-btn:active{border-color:var(--accent2);color:var(--accent2)}
+.mini-form{background:var(--surface2);border:1.5px solid var(--accent2);border-radius:var(--r);padding:13px;margin-bottom:10px;display:none}
+.mini-form.open{display:block}
+.mini-row{display:flex;gap:8px;margin-bottom:8px}.mini-row:last-child{margin-bottom:0}
+.mini-row .fi{font-size:13px;padding:9px 12px}
+.mini-confirm{padding:9px 16px;background:var(--accent2);border:none;border-radius:var(--rsm);color:#fff;font-size:13px;font-weight:600;cursor:pointer}
+.mini-cancel{padding:9px 12px;background:none;border:1px solid var(--border);border-radius:var(--rsm);color:var(--muted);font-size:13px;cursor:pointer}
+.batch-submit{width:100%;padding:15px;background:var(--accent);border:none;border-radius:var(--r);color:#0a1a14;font-size:15px;font-weight:700;cursor:pointer;margin-top:4px;transition:all .2s}
+.batch-submit:active{transform:scale(.98)}
+.batch-count{display:inline-flex;align-items:center;justify-content:center;background:#0a1a14;border-radius:10px;padding:1px 7px;font-size:12px;font-weight:700;margin-left:6px}
+@media(min-width:600px){body{max-width:480px;margin:0 auto}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="tlogo">INV</div>
+  <div class="ttitle">ระบบสต็อก</div>
+  <button class="sync-btn no-print" id="sync-btn" onclick="syncToSheets()">
+    <span id="sync-icon">☁</span><span id="sync-label">Sync</span>
+    <span class="pending-badge" id="pending-count" style="display:none">0</span>
+  </button>
+  <div class="tclock" id="clock">--:--</div>
+</div>
+
+<!-- ══ PAGE: FORM ══ -->
+<div class="page active" id="page-form">
+  <!-- Mode toggle -->
+  <div class="mode-toggle" style="margin-top:0">
+    <button class="mode-btn active" id="mode-single" onclick="setMode('single')">✏️ ทีละรายการ</button>
+    <button class="mode-btn" id="mode-batch" onclick="setMode('batch')">📋 บันทึกเป็นชุด</button>
+  </div>
+
+  <!-- PREFILL BAR (แสดงเมื่อมีข้อมูลล่าสุด) -->
+  <div class="prefill-bar" id="prefill-bar" style="display:none">
+    <span>ใช้ข้อมูลล่าสุด: <strong id="prefill-label">—</strong></span>
+    <button onclick="applyPrefill()">✓ ใช้เลย</button>
+  </div>
+
+  <!-- ══ SINGLE MODE ══ -->
+  <div id="single-mode">
+  <div class="slabel" style="margin-top:0">ประเภทรายการ</div>
+  <div class="tgrid">
+    <button class="tbtn active" data-t="IN"          onclick="setType(this)"><span class="ti">📦</span>รับเข้า</button>
+    <button class="tbtn"        data-t="SALE"        onclick="setType(this)"><span class="ti">🛒</span>ขายออก</button>
+    <button class="tbtn"        data-t="REQUISITION" onclick="setType(this)"><span class="ti">🔧</span>เบิกใช้</button>
+    <button class="tbtn"        data-t="RETURN"      onclick="setType(this)"><span class="ti">↩️</span>คืน</button>
+    <button class="tbtn"        data-t="ADJUST"      onclick="setType(this)"><span class="ti">⚖️</span>ปรับยอด</button>
+  </div>
+  <div class="slabel">สินค้า</div>
+  <div class="browse-toggle">
+    <button class="bt-btn active" id="bt-search" onclick="setBrowse('search')">🔍 ค้นหา</button>
+    <button class="bt-btn" id="bt-cat"    onclick="setBrowse('cat')">📂 หมวดหมู่</button>
+  </div>
+
+  <!-- Search mode -->
+  <div id="browse-search">
+    <div class="swrap" id="swrap">
+      <span class="sicon">🔍</span>
+      <input type="text" class="sinput" id="psearch" placeholder="ค้นหารหัส หรือชื่อสินค้า..." autocomplete="off"
+        oninput="searchProd(this.value)" onfocus="if(this.value)searchProd(this.value)"/>
+      <button class="scanbtn" onclick="openScanner()">📷</button>
+      <div class="drop" id="pdrop"></div>
+    </div>
+  </div>
+
+  <!-- Category browse mode -->
+  <div id="browse-cat" style="display:none">
+    <div class="cat-tabs" id="cat-tabs"></div>
+    <div class="cat-grid" id="cat-grid"></div>
+  </div>
+  <div class="pcard" id="pcard">
+    <div class="pc-code" id="pc-id"></div>
+    <div class="pc-name" id="pc-nm"></div>
+    <div class="pc-meta" id="pc-mt"></div>
+    <div class="pc-stats">
+      <div class="pcs"><label>คงเหลือ</label><span id="pc-st" class="ok">—</span></div>
+      <div class="pcs"><label>หน่วยฐาน</label><span id="pc-bu" style="color:var(--text);font-size:12px">—</span></div>
+      <div class="pcs"><label>Reorder</label><span id="pc-rp" style="color:var(--muted);font-size:12px">—</span></div>
+    </div>
+  </div>
+  <div class="slabel">จำนวน &amp; หน่วย</div>
+  <div class="qwrap">
+    <div class="qlabel">จำนวน</div>
+    <input type="number" class="qinput" id="qty" value="1" min="0.001" step="any" oninput="updPrev()"/>
+  </div>
+  <div class="uchips" id="uchips"></div>
+  <div class="bprev" id="bprev"><span>🔄</span><span class="v" id="bval">—</span><span id="blbl" style="font-size:11px;color:var(--muted)"></span></div>
+  <div id="job-section" style="display:none">
+    <div class="slabel">อ้างอิง Site / Job <span style="color:var(--warn)">(จำเป็น)</span></div>
+    <div class="job-panel">
+      <div class="job-badge">📍 ระบุ Job ที่เบิก/คืน</div>
+      <div style="position:relative" id="jswrap">
+        <span class="sicon" style="top:21px">🏗️</span>
+        <input type="text" class="fi" id="jsearch" style="padding-left:38px"
+          placeholder="ค้นหา Job หรือพิมพ์เพื่อสร้างใหม่..." autocomplete="off"
+          oninput="searchJob(this.value)" onfocus="openJobDrop()"/>
+        <div class="drop" id="jdrop"></div>
+      </div>
+      <div id="seljobd" style="display:none;margin-top:9px">
+        <div style="background:var(--surface2);border:1px solid var(--accent2);border-radius:var(--rsm);padding:9px 12px">
+          <div style="font-family:var(--mono);font-size:10px;color:var(--accent2)" id="sj-id"></div>
+          <div style="font-size:13px;font-weight:600;margin:2px 0" id="sj-nm"></div>
+          <div style="font-size:11px;color:var(--muted)" id="sj-site"></div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px" id="sj-pm"></div>
+          <button onclick="clearJob()" style="background:none;border:none;color:var(--danger);font-size:11px;cursor:pointer;padding:3px 0 0;font-family:var(--font)">✕ เปลี่ยน Job</button>
+        </div>
+      </div>
+      <div id="njwrap" class="njwrap">
+        <div class="njtitle">+ สร้าง Job ใหม่</div>
+        <div class="njrow">
+          <input type="text" class="fi" id="nj-id"   placeholder="รหัส Job เช่น JOB-025"/>
+          <input type="text" class="fi" id="nj-site" placeholder="Site เช่น โรงงาน A"/>
+        </div>
+        <div class="njrow"><input type="text" class="fi" id="nj-nm" placeholder="ชื่องาน / รายละเอียด"/></div>
+        <div class="njrow">
+          <input type="text" class="fi" id="nj-pm"  placeholder="ผู้รับผิดชอบ"/>
+          <input type="date" class="fi" id="nj-due" style="color:var(--text)"/>
+        </div>
+        <div class="njrow">
+          <button class="addjbtn" onclick="addNewJob()">บันทึก Job</button>
+          <button class="canceljbtn" onclick="document.getElementById('njwrap').classList.remove('open')">ยกเลิก</button>
+        </div>
+      </div>
+      <div id="ret-ref" style="display:none;margin-top:11px">
+        <div style="font-size:10px;font-weight:600;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-bottom:7px">อ้างอิงใบเบิกเดิม (ถ้ามี)</div>
+        <input type="text" class="fi" id="ret-req" placeholder="เลขที่ REQ เช่น REQ-001" style="font-size:13px"/>
+      </div>
+    </div>
+  </div>
+  <div class="slabel">เหตุผล / เลขที่เอกสาร</div>
+  <input type="text" class="fi" id="reason" placeholder="เช่น PO-001, SO-025, REQ-003..."/>
+  <div class="slabel" style="margin-top:14px">หมายเหตุเพิ่มเติม</div>
+  <input type="text" class="fi" id="note" placeholder="(ถ้ามี)"/>
+  <div class="slabel" style="margin-top:14px">ผู้บันทึก</div>
+  <select class="fi" id="usersel">
+    <option value="">— เลือกผู้บันทึก —</option>
+    <option>จักร์กริช (กริช)</option>
+    <option>ชัยวัฒน์ (เติ้ล)</option>
+    <option>ณัฐกานต์ (อิง)</option>
+    <option>สุชาติ (นิว)</option>
+  </select>
+  <button class="subbtn" id="subbtn" onclick="submitTx()">บันทึกรายการ</button>
+  </div><!-- end single-mode -->
+
+  <!-- ══ BATCH MODE ══ -->
+  <div id="batch-mode" style="display:none">
+
+    <!-- Step 1: header info (type, job, doc, user) -->
+    <div class="batch-header">
+      <div class="slabel" style="margin-top:0">ประเภทรายการ (ทั้งชุด)</div>
+      <div class="tgrid" id="b-tgrid">
+        <button class="tbtn active" data-t="IN"          onclick="setBType(this)"><span class="ti">📦</span>รับเข้า</button>
+        <button class="tbtn"        data-t="SALE"        onclick="setBType(this)"><span class="ti">🛒</span>ขายออก</button>
+        <button class="tbtn"        data-t="REQUISITION" onclick="setBType(this)"><span class="ti">🔧</span>เบิกใช้</button>
+        <button class="tbtn"        data-t="RETURN"      onclick="setBType(this)"><span class="ti">↩️</span>คืน</button>
+        <button class="tbtn"        data-t="ADJUST"      onclick="setBType(this)"><span class="ti">⚖️</span>ปรับยอด</button>
+      </div>
+
+      <!-- Job ref (batch) -->
+      <div id="b-job-section" style="display:none;margin-top:12px">
+        <div class="slabel">Site / Job <span style="color:var(--warn)">(จำเป็น)</span></div>
+        <div style="position:relative" id="b-jswrap">
+          <span class="sicon" style="top:21px">🏗️</span>
+          <input type="text" class="fi" id="b-jsearch" style="padding-left:38px"
+            placeholder="ค้นหา Job..." autocomplete="off"
+            oninput="bSearchJob(this.value)" onfocus="bOpenJobDrop()"/>
+          <div class="drop" id="b-jdrop"></div>
+        </div>
+        <div id="b-seljobd" style="display:none;margin-top:8px">
+          <div style="background:var(--surface2);border:1px solid var(--accent2);border-radius:var(--rsm);padding:9px 12px">
+            <div style="font-family:var(--mono);font-size:10px;color:var(--accent2)" id="b-sj-id"></div>
+            <div style="font-size:13px;font-weight:600;margin:2px 0" id="b-sj-nm"></div>
+            <div style="font-size:11px;color:var(--muted)" id="b-sj-site"></div>
+            <button onclick="bClearJob()" style="background:none;border:none;color:var(--danger);font-size:11px;cursor:pointer;padding:3px 0 0;font-family:var(--font)">✕ เปลี่ยน</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <div class="slabel">เลขที่เอกสาร (ใช้ร่วมกันทั้งชุด)</div>
+        <input type="text" class="fi" id="b-reason" placeholder="เช่น PO-001, REQ-005..."/>
+      </div>
+      <div style="margin-top:10px">
+        <div class="slabel">ผู้บันทึก</div>
+        <select class="fi" id="b-user">
+          <option value="">— เลือกผู้บันทึก —</option>
+          <option>จักร์กริช (กริช)</option>
+          <option>ชัยวัฒน์ (เติ้ล)</option>
+          <option>ณัฐกานต์ (อิง)</option>
+          <option>สุชาติ (นิว)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Step 2: item list -->
+    <div class="slabel">รายการสินค้า</div>
+    <div id="batch-list"></div>
+
+    <!-- mini add-item form -->
+    <div class="mini-form" id="mini-form">
+      <div style="font-size:11px;font-weight:600;color:var(--accent2);margin-bottom:10px;letter-spacing:.5px">+ เพิ่มสินค้า</div>
+      <div class="browse-toggle" style="margin-bottom:8px">
+        <button class="bt-btn active" id="mf-bt-search" onclick="setMfBrowse('search')">🔍 ค้นหา</button>
+        <button class="bt-btn"        id="mf-bt-cat"    onclick="setMfBrowse('cat')">📂 หมวดหมู่</button>
+      </div>
+      <!-- search -->
+      <div id="mf-browse-search">
+        <div style="position:relative;margin-bottom:8px" id="mf-swrap">
+          <span class="sicon" style="top:21px">🔍</span>
+          <input type="text" class="fi" id="mf-psearch" style="padding-left:38px"
+            placeholder="ค้นหารหัส / ชื่อสินค้า..." autocomplete="off"
+            oninput="mfSearch(this.value)"/>
+          <div class="drop" id="mf-drop"></div>
+        </div>
+      </div>
+      <!-- category -->
+      <div id="mf-browse-cat" style="display:none;margin-bottom:8px">
+        <div class="cat-tabs" id="mf-cat-tabs"></div>
+        <div class="cat-grid" id="mf-cat-grid"></div>
+      </div>
+      <div id="mf-pcard" style="display:none;background:var(--surface);border:1px solid var(--accent);border-radius:var(--rsm);padding:9px 12px;margin-bottom:8px">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--accent)" id="mf-pid"></div>
+        <div style="font-size:13px;font-weight:600" id="mf-pnm"></div>
+        <div style="font-size:11px;color:var(--muted)" id="mf-pmeta"></div>
+      </div>
+      <div class="mini-row">
+        <input type="number" class="fi" id="mf-qty" value="1" min="0.001" step="any" placeholder="จำนวน" oninput="mfUpdPrev()"/>
+        <div style="position:relative;flex:1" id="mf-uchips-wrap">
+          <select class="fi" id="mf-unit" onchange="mfUpdPrev()">
+            <option value="">— หน่วย —</option>
+          </select>
+        </div>
+      </div>
+      <div id="mf-prev" style="display:none;font-size:11px;color:var(--muted);padding:6px 10px;background:var(--bg);border-radius:var(--rsm);margin-bottom:8px">
+        🔄 = <span id="mf-prev-val" style="color:var(--accent);font-family:var(--mono);font-weight:500"></span> <span id="mf-prev-unit"></span>
+      </div>
+      <input type="text" class="fi" id="mf-note" placeholder="หมายเหตุสินค้านี้ (ถ้ามี)" style="font-size:13px;margin-bottom:8px"/>
+      <div class="mini-row">
+        <button class="mini-confirm" onclick="mfAdd()">+ เพิ่มรายการ</button>
+        <button class="mini-cancel" onclick="mfClose()">ยกเลิก</button>
+      </div>
+    </div>
+
+    <button class="add-item-btn" id="add-item-btn" onclick="mfOpen()">+ เพิ่มสินค้า</button>
+    <button class="batch-submit" id="batch-submit-btn" onclick="submitBatch()" style="display:none">
+      บันทึกทั้งชุด <span class="batch-count" id="batch-count">0</span>
+    </button>
+  </div><!-- end batch-mode -->
+
+</div>
+
+<!-- ══ PAGE: STOCK ══ -->
+<div class="page" id="page-stock">
+  <div style="padding-top:16px;position:relative">
+    <span class="sicon" style="top:28px">🔍</span>
+    <input type="text" class="sfilt" placeholder="ค้นหาสินค้า..." oninput="filterStock(this.value)"/>
+  </div>
+  <div id="slist"></div>
+</div>
+
+<!-- ══ PAGE: HISTORY ══ -->
+<div class="page" id="page-history">
+  <div style="padding-top:16px" id="txlist"></div>
+</div>
+
+<!-- ══ PAGE: JOBS ══ -->
+<div class="page" id="page-jobs">
+  <div style="padding-top:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <span style="font-size:14px;font-weight:600">Site / Job ทั้งหมด</span>
+    </div>
+    <div id="jobslist"></div>
+  </div>
+</div>
+
+<!-- ══ PAGE: EXPORT ══ -->
+<div class="page" id="page-export">
+  <div style="padding-top:16px">
+    <div style="font-size:14px;font-weight:600;margin-bottom:14px">📊 Export รายงาน</div>
+
+    <!-- Report 1: Stock Summary -->
+    <div class="rpt-section">
+      <div class="rpt-title">📋 สรุปสต็อกคงเหลือทั้งหมด</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px">สินค้าทุกรายการ พร้อมสถานะ ✓/⚠/⛔</div>
+      <div class="rpt-row">
+        <button class="exp-btn exp-csv"   onclick="exportStockCSV()">⬇ CSV</button>
+        <button class="exp-btn exp-print" onclick="printReport('stock')">🖨 Print / PDF</button>
+      </div>
+    </div>
+
+    <!-- Report 2: Transactions -->
+    <div class="rpt-section">
+      <div class="rpt-title">🕐 ประวัติ Transaction</div>
+      <div class="rpt-row">
+        <input type="date" class="fi" id="rpt-from" style="font-size:13px;padding:9px 12px;flex:1"/>
+        <input type="date" class="fi" id="rpt-to"   style="font-size:13px;padding:9px 12px;flex:1"/>
+      </div>
+      <div class="rpt-row">
+        <select class="fi" id="rpt-type" style="font-size:13px;padding:9px 12px">
+          <option value="">ทุกประเภท</option>
+          <option value="IN">รับเข้า</option><option value="SALE">ขายออก</option>
+          <option value="REQUISITION">เบิกใช้</option><option value="RETURN">คืน</option>
+          <option value="ADJUST">ปรับยอด</option>
+        </select>
+        <select class="fi" id="rpt-job" style="font-size:13px;padding:9px 12px">
+          <option value="">ทุก Job</option>
+        </select>
+      </div>
+      <div class="rpt-row">
+        <button class="exp-btn exp-csv"   onclick="exportTxCSV()">⬇ CSV</button>
+        <button class="exp-btn exp-print" onclick="printReport('transactions')">🖨 Print / PDF</button>
+      </div>
+    </div>
+
+    <!-- Report 3: Job Summary -->
+    <div class="rpt-section">
+      <div class="rpt-title">🏗️ สรุปต่อ Job (เบิก-คืน-ค้าง)</div>
+      <div class="rpt-row">
+        <select class="fi" id="rpt-job2" style="font-size:13px;padding:9px 12px">
+          <option value="">ทุก Job</option>
+        </select>
+        <select class="fi" id="rpt-jstatus" style="font-size:13px;padding:9px 12px">
+          <option value="">ทุกสถานะ</option>
+          <option value="open">เปิด</option><option value="done">เสร็จ</option>
+        </select>
+      </div>
+      <div class="rpt-row">
+        <button class="exp-btn exp-csv"   onclick="exportJobCSV()">⬇ CSV</button>
+        <button class="exp-btn exp-print" onclick="printReport('jobs')">🖨 Print / PDF</button>
+      </div>
+    </div>
+
+    <!-- Report 4: Low Stock -->
+    <div class="rpt-section">
+      <div class="rpt-title">⚠️ สินค้าต่ำกว่า Reorder Point</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px">รายการที่ต้องสั่งซื้อเพิ่ม</div>
+      <div class="rpt-row">
+        <button class="exp-btn exp-csv"   onclick="exportLowStockCSV()">⬇ CSV</button>
+        <button class="exp-btn exp-print" onclick="printReport('lowstock')">🖨 Print / PDF</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE: SETTINGS ══ -->
+<div class="page" id="page-settings">
+  <div style="padding-top:16px">
+    <div style="font-size:14px;font-weight:600;margin-bottom:14px">⚙️ ตั้งค่าระบบ</div>
+
+    <div class="settings-card">
+      <div class="settings-title">🔗 Google Sheets Connection</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.6">
+        วาง Apps Script Web App URL จาก Google Sheets<br>
+        (Deploy → Web App → Copy URL)
+      </div>
+      <input type="text" class="fi" id="api-url" placeholder="https://script.google.com/macros/s/.../exec"
+        style="font-size:12px;font-family:var(--mono)" oninput="saveUrl()"/>
+      <div class="url-status" id="url-status"></div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+        <button onclick="testConnection()" style="padding:9px 16px;background:var(--accent2);border:none;border-radius:var(--rsm);color:#fff;font-size:12px;font-weight:600;cursor:pointer">ทดสอบการเชื่อมต่อ</button>
+        <button onclick="loadFromSheets()" style="padding:9px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--rsm);color:var(--text);font-size:12px;cursor:pointer">โหลดข้อมูลจาก Sheets</button>
+      </div>
+      <!-- CORS help (hidden until error) -->
+      <div id="cors-help" style="display:none;margin-top:12px;background:color-mix(in srgb,var(--warn) 10%,transparent);border:1px solid var(--warn);border-radius:var(--rsm);padding:12px;font-size:12px;line-height:1.8;color:var(--text)">
+        <div style="font-weight:600;color:var(--warn);margin-bottom:6px">⚠ วิธีแก้ CORS Error</div>
+        1. เปิด Google Apps Script → <strong>Deploy → Manage deployments</strong><br>
+        2. กดดินสอ (Edit) → เปลี่ยน <strong>Who has access: Anyone</strong><br>
+        3. กด <strong>Deploy</strong> ใหม่ → Copy URL ใหม่มาวางแทน<br>
+        4. ⚠ ต้องใช้ URL จาก <strong>Manage deployments</strong> เท่านั้น<br>
+        &nbsp;&nbsp;&nbsp;ไม่ใช่ URL จาก "Test deployments"
+      </div>
+    </div>
+
+    <div class="settings-card">
+      <div class="settings-title">📤 Pending Sync</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px">รายการที่รอ sync ขึ้น Sheets</div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <span class="pending-badge" id="pending-big">0</span>
+        <span style="font-size:12px;color:var(--muted)">รายการรอ sync</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button onclick="syncToSheets()" style="padding:9px 16px;background:var(--accent);border:none;border-radius:var(--rsm);color:#0a1a14;font-size:12px;font-weight:700;cursor:pointer">☁ Sync ขึ้น Sheets</button>
+        <button onclick="clearPending()" style="padding:9px 16px;background:var(--surface2);border:1px solid var(--danger);border-radius:var(--rsm);color:var(--danger);font-size:12px;cursor:pointer">ล้าง Queue</button>
+      </div>
+    </div>
+
+    <div class="settings-card">
+      <div class="settings-title">👥 จัดการผู้ใช้</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px">แก้ไขใน code หรือเพิ่มใน Apps Script</div>
+      <div style="display:flex;flex-wrap:wrap;gap:7px" id="user-chips">
+        <span style="background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:12px">จักร์กริช (กริช)</span>
+        <span style="background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:12px">ชัยวัฒน์ (เติ้ล)</span>
+        <span style="background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:12px">ณัฐกานต์ (อิง)</span>
+        <span style="background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:12px">สุชาติ (นิว)</span>
+      </div>
+    </div>
+
+    <div class="settings-card">
+      <div class="settings-title">ℹ️ เวอร์ชัน</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.8">
+        Inventory System v2.0<br>
+        รองรับ: Google Sheets Sync, Export CSV/Print<br>
+        UoM Conversion, Site/Job Reference
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRINT AREA (hidden until print) -->
+<div class="print-area" id="print-area"></div>
+
+<nav class="bottom-nav no-print">
+  <button class="nbtn active" id="nav-form"     onclick="switchPage('form')"    ><span class="ni">✏️</span>บันทึก</button>
+  <button class="nbtn"        id="nav-stock"    onclick="switchPage('stock')"   ><span class="ni">📋</span>สต็อก</button>
+  <button class="nbtn"        id="nav-history"  onclick="switchPage('history')" ><span class="ni">🕐</span>ประวัติ</button>
+  <button class="nbtn"        id="nav-jobs"     onclick="switchPage('jobs')"    ><span class="ni">🏗️</span>Jobs</button>
+  <button class="nbtn"        id="nav-export"   onclick="switchPage('export')"  ><span class="ni">📊</span>Export</button>
+  <button class="nbtn"        id="nav-settings" onclick="switchPage('settings')"><span class="ni">⚙️</span>ตั้งค่า</button>
+</nav>
+
+<div class="sovl" id="sovl">
+  <div class="sbox"><video id="svid" autoplay playsinline muted></video><div class="sline"></div></div>
+  <div style="margin-top:14px;font-size:12px;color:var(--muted)">จ่อบาร์โค้ดให้อยู่ในกรอบ</div>
+  <div class="smanual">
+    <input type="text" id="mbc" placeholder="พิมพ์รหัสเอง..."/>
+    <button onclick="manBC()">ค้นหา</button>
+  </div>
+  <button class="scls no-print" onclick="closeScanner()">ยกเลิก</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+// CONFIG — แก้ APPS_SCRIPT_URL ให้ตรงกับ deployment ของคุณ
+// ══════════════════════════════════════════════════════════
+let APPS_SCRIPT_URL = localStorage.getItem('inv_api_url') || '';
+
+// ══════════════════════════════════════════════════════════
+// LOCAL DATA (fallback / demo)
+// ══════════════════════════════════════════════════════════
+let PRODS = [
+  {id:"W001",name:"สายไฟ THW BCC 1×1 sq.mm. สีดำ",    cat:"สายไฟ",      baseUnit:"เมตร",packUnit:"ม้วน",packQty:100,wPerBase:0.023,reorder:50, stock:200},
+  {id:"W002",name:"สายไฟ THW BCC 1×1 sq.mm. สีน้ำตาล",cat:"สายไฟ",      baseUnit:"เมตร",packUnit:"ม้วน",packQty:100,wPerBase:0.023,reorder:50, stock:185},
+  {id:"W003",name:"สายไฟ THW BCC 1×1.5 sq.mm. สีดำ",  cat:"สายไฟ",      baseUnit:"เมตร",packUnit:"ม้วน",packQty:100,wPerBase:0.031,reorder:50, stock:40},
+  {id:"W004",name:"สายไฟ THW BCC 1×2.5 sq.mm. สีดำ",  cat:"สายไฟ",      baseUnit:"เมตร",packUnit:"ม้วน",packQty:100,wPerBase:0.048,reorder:50, stock:100},
+  {id:"P001",name:"สกรู M5×20",                         cat:"อุปกรณ์ยึด",baseUnit:"ชิ้น",packUnit:"โหล", packQty:12, wPerBase:null, reorder:24, stock:84},
+  {id:"P002",name:"น็อต M5",                            cat:"อุปกรณ์ยึด",baseUnit:"ชิ้น",packUnit:"ถุง", packQty:50, wPerBase:null, reorder:100,stock:30},
+  {id:"P003",name:"หลอด LED 9W Philips",                cat:"หลอดไฟ",     baseUnit:"ชิ้น",packUnit:"กล่อง",packQty:6, wPerBase:null, reorder:12, stock:18},
+  {id:"C001",name:"เทปพันสายไฟ Tesa 19mm×10m สีดำ",    cat:"วัสดุ",      baseUnit:"ม้วน",packUnit:"แพ็ค",packQty:10, wPerBase:null, reorder:10, stock:8},
+];
+let JOBS = [
+  {id:"JOB-001",name:"ติดตั้งระบบไฟฟ้าโรงงาน A",site:"นิคมอุตสาหกรรม อมตะ",pm:"วิชัย",  due:"2025-04-30",status:"open"},
+  {id:"JOB-002",name:"ซ่อมแซมระบบไฟ Zone B",     site:"โรงงาน BCC จำกัด",  pm:"สมชาย", due:"2025-03-20",status:"open"},
+  {id:"JOB-003",name:"งานปรับปรุงสำนักงาน",       site:"สำนักงานใหญ่",       pm:"สุดา",   due:"2025-02-28",status:"done"},
+];
+let TXNS = [
+  {id:"TX0001",date:"2025-03-01",time:"09:00",productId:"W001",type:"IN",          inputQty:2,  inputUnit:"ม้วน",baseQty:200,  reason:"PO-2025-001",note:"",user:"สมชาย",jobId:null,      reqRef:null,synced:true},
+  {id:"TX0002",date:"2025-03-05",time:"13:30",productId:"W001",type:"SALE",        inputQty:10, inputUnit:"เมตร",baseQty:-10, reason:"SO-2025-010",note:"",user:"มานี",  jobId:null,      reqRef:null,synced:true},
+  {id:"TX0003",date:"2025-03-06",time:"10:00",productId:"P001",type:"IN",          inputQty:5,  inputUnit:"โหล", baseQty:60,  reason:"PO-2025-002",note:"",user:"สมชาย",jobId:null,      reqRef:null,synced:true},
+  {id:"TX0004",date:"2025-03-07",time:"14:00",productId:"W001",type:"REQUISITION", inputQty:1,  inputUnit:"ม้วน",baseQty:-100,reason:"REQ-001",note:"สาย Main",user:"วิชัย",jobId:"JOB-001",reqRef:null,synced:true},
+  {id:"TX0005",date:"2025-03-07",time:"14:05",productId:"W002",type:"REQUISITION", inputQty:1,  inputUnit:"ม้วน",baseQty:-100,reason:"REQ-001",note:"",user:"วิชัย",jobId:"JOB-001",reqRef:null,synced:true},
+  {id:"TX0006",date:"2025-03-08",time:"16:00",productId:"W001",type:"RETURN",      inputQty:1.5,inputUnit:"kg",  baseQty:65.22,reason:"คืนสายไฟ",note:"ม้วนบางส่วน",user:"วิชัย",jobId:"JOB-001",reqRef:"REQ-001",synced:true},
+  {id:"TX0007",date:"2025-03-10",time:"11:00",productId:"P003",type:"SALE",        inputQty:3,  inputUnit:"ชิ้น",baseQty:-3,  reason:"SO-2025-015",note:"",user:"มานี",  jobId:null,      reqRef:null,synced:true},
+  {id:"TX0008",date:"2025-03-12",time:"09:30",productId:"P001",type:"REQUISITION", inputQty:12, inputUnit:"ชิ้น",baseQty:-12, reason:"REQ-002",note:"",user:"สมชาย",jobId:"JOB-002",reqRef:null,synced:true},
+];
+
+const TMETA = {
+  IN:{label:"รับเข้า",color:"var(--accent)",icon:"📦"},
+  SALE:{label:"ขายออก",color:"var(--accent2)",icon:"🛒"},
+  REQUISITION:{label:"เบิกใช้",color:"var(--warn)",icon:"🔧"},
+  RETURN:{label:"คืน",color:"var(--purple)",icon:"↩️"},
+  ADJUST:{label:"ปรับยอด",color:"var(--muted)",icon:"⚖️"},
+};
+
+let selType="IN",selProd=null,selUnit=null,selJob=null;
+
+// ══ CLOCK ══
+function tick(){const n=new Date();document.getElementById("clock").textContent=n.toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"})}
+setInterval(tick,1000);tick();
+
+// ══ NAV ══
+function switchPage(n){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".nbtn").forEach(b=>b.classList.remove("active"));
+  document.getElementById("page-"+n).classList.add("active");
+  document.getElementById("nav-"+n).classList.add("active");
+  if(n==="stock")renderStock();
+  if(n==="history")renderHistory();
+  if(n==="jobs")renderJobs();
+  if(n==="export")initExportPage();
+  if(n==="settings"){
+    document.getElementById("api-url").value=APPS_SCRIPT_URL;
+    updPendingBadge();
+  }
+}
+
+// ══ TYPE ══
+function setType(el){
+  document.querySelectorAll(".tbtn").forEach(b=>b.classList.remove("active"));
+  el.classList.add("active");selType=el.dataset.t;
+  const nj=["REQUISITION","RETURN"].includes(selType);
+  document.getElementById("job-section").style.display=nj?"block":"none";
+  document.getElementById("ret-ref").style.display=selType==="RETURN"?"block":"none";
+  if(selProd)buildUChips(selProd);
+}
+
+// ══ PRODUCT ══
+function searchProd(q){
+  const dl=document.getElementById("pdrop"),t=q.toLowerCase().trim();
+  if(!t){dl.classList.remove("open");return;}
+  const m=PRODS.filter(p=>p.id.toLowerCase().includes(t)||p.name.toLowerCase().includes(t)||p.cat.toLowerCase().includes(t)).slice(0,7);
+  dl.innerHTML=m.length?m.map(p=>`<div class="di" onclick="selProd_('${p.id}')"><div class="dc">${p.id}</div><div class="dn">${p.name}</div><div class="dm">${p.cat} · ${p.stock} ${p.baseUnit}</div></div>`).join(""):`<div class="di"><span style="color:var(--muted);font-size:12px">ไม่พบสินค้า</span></div>`;
+  dl.classList.add("open");
+}
+function selProd_(id){
+  selProd=PRODS.find(p=>p.id===id);
+  document.getElementById("pdrop").classList.remove("open");
+  document.getElementById("psearch").value=selProd.name;
+  document.getElementById("pc-id").textContent=selProd.id;
+  document.getElementById("pc-nm").textContent=selProd.name;
+  document.getElementById("pc-mt").textContent=selProd.cat;
+  document.getElementById("pc-bu").textContent=selProd.baseUnit;
+  document.getElementById("pc-rp").textContent=selProd.reorder;
+  const el=document.getElementById("pc-st");
+  el.textContent=selProd.stock;
+  el.className=selProd.stock<=0?"bd":selProd.stock<=selProd.reorder?"wn":"ok";
+  document.getElementById("pcard").classList.add("show");
+  buildUChips(selProd);updPrev();
+}
+document.addEventListener("click",e=>{
+  if(!document.getElementById("swrap").contains(e.target))document.getElementById("pdrop").classList.remove("open");
+  if(!document.getElementById("jswrap")?.contains(e.target))document.getElementById("jdrop").classList.remove("open");
+});
+
+// ══ UNIT ══
+function buildUChips(p){
+  const chips=document.getElementById("uchips");
+  const units=[p.baseUnit,p.packUnit];
+  if(selType==="RETURN"&&p.wPerBase)units.push("kg");
+  const def=selType==="IN"?p.packUnit:p.baseUnit;
+  selUnit=def;
+  chips.innerHTML=units.map(u=>`<button class="uchip ${u===def?"active":""}" onclick="selU(this,'${u}')">${u}</button>`).join("");
+  updPrev();
+}
+function selU(el,u){document.querySelectorAll(".uchip").forEach(c=>c.classList.remove("active"));el.classList.add("active");selUnit=u;updPrev();}
+function toBase(p,qty,unit){
+  if(!p||!unit)return null;
+  if(unit===p.baseUnit)return qty;
+  if(unit===p.packUnit)return qty*p.packQty;
+  if(unit==="kg"&&p.wPerBase)return parseFloat((qty/p.wPerBase).toFixed(4));
+  return null;
+}
+function updPrev(){
+  if(!selProd||!selUnit)return;
+  const qty=parseFloat(document.getElementById("qty").value)||0;
+  const base=toBase(selProd,qty,selUnit);
+  const prev=document.getElementById("bprev");
+  if(base!==null&&selUnit!==selProd.baseUnit){
+    document.getElementById("bval").textContent=base.toLocaleString("th-TH");
+    document.getElementById("blbl").textContent=selProd.baseUnit;
+    prev.style.display="flex";
+  }else prev.style.display="none";
+}
+
+// ══ JOB ══
+function openJobDrop(){buildJobDrop(document.getElementById("jsearch").value);}
+function searchJob(q){buildJobDrop(q);}
+function buildJobDrop(q){
+  const dl=document.getElementById("jdrop"),t=q.toLowerCase().trim();
+  const newBtn=`<div class="di" onclick="showNJForm('${q.trim().replace(/'/g,"\\'")}')"><div class="dc" style="color:var(--accent2)">+ สร้าง Job ใหม่</div><div class="dn" style="font-size:12px">${q.trim()||"กรอกรายละเอียด..."}</div></div>`;
+  const m=JOBS.filter(j=>!t||j.id.toLowerCase().includes(t)||j.name.toLowerCase().includes(t)||j.site.toLowerCase().includes(t)).slice(0,5);
+  dl.innerHTML=m.map(j=>`<div class="di" onclick="selJob_('${j.id}')"><div class="dc">${j.id} <span style="color:${j.status==='open'?'var(--warn)':'var(--accent)'}">[${j.status==='open'?'เปิด':'เสร็จ'}]</span></div><div class="dn">${j.name}</div><div class="dm">📍 ${j.site} · 👤 ${j.pm}${j.due?' · '+j.due:''}</div></div>`).join("")+newBtn;
+  dl.classList.add("open");
+}
+function selJob_(id){
+  selJob=JOBS.find(j=>j.id===id);
+  document.getElementById("jdrop").classList.remove("open");
+  document.getElementById("jsearch").value=selJob.name;
+  document.getElementById("sj-id").textContent=selJob.id;
+  document.getElementById("sj-nm").textContent=selJob.name;
+  document.getElementById("sj-site").textContent="📍 "+selJob.site;
+  document.getElementById("sj-pm").textContent="👤 "+selJob.pm+(selJob.due?" · กำหนดคืน: "+selJob.due:"");
+  document.getElementById("seljobd").style.display="block";
+  document.getElementById("njwrap").classList.remove("open");
+}
+function clearJob(){selJob=null;document.getElementById("seljobd").style.display="none";document.getElementById("jsearch").value="";}
+function showNJForm(pf){document.getElementById("njwrap").classList.add("open");document.getElementById("jdrop").classList.remove("open");if(pf)document.getElementById("nj-nm").value=pf;}
+function addNewJob(){
+  const id=document.getElementById("nj-id").value.trim().toUpperCase();
+  const nm=document.getElementById("nj-nm").value.trim();
+  const site=document.getElementById("nj-site").value.trim();
+  const pm=document.getElementById("nj-pm").value.trim();
+  const due=document.getElementById("nj-due").value;
+  if(!id||!nm){toast("กรุณากรอก รหัส Job และชื่องาน",true);return;}
+  if(JOBS.find(j=>j.id===id)){toast("รหัส Job นี้มีอยู่แล้ว",true);return;}
+  const j={id,name:nm,site:site||"—",pm:pm||"—",due,status:"open",_new:true};
+  JOBS.unshift(j);
+  ["nj-id","nj-nm","nj-site","nj-pm","nj-due"].forEach(x=>document.getElementById(x).value="");
+  document.getElementById("njwrap").classList.remove("open");
+  selJob_(j.id);
+  updPendingBadge();
+  toast("✓ เพิ่ม Job: "+j.id);
+}
+
+// ══ SUBMIT ══
+function submitTx(){
+  if(!selProd){toast("กรุณาเลือกสินค้า",true);return;}
+  if(!selUnit){toast("กรุณาเลือกหน่วย",true);return;}
+  const qty=parseFloat(document.getElementById("qty").value);
+  const reason=document.getElementById("reason").value.trim();
+  const note=document.getElementById("note").value.trim();
+  const user=document.getElementById("usersel").value;
+  if(!qty||qty<=0){toast("กรุณาระบุจำนวน",true);return;}
+  if(!reason){toast("กรุณาระบุเหตุผล/เอกสาร",true);return;}
+  if(!user){toast("กรุณาเลือกผู้บันทึก",true);return;}
+  if(["REQUISITION","RETURN"].includes(selType)&&!selJob){toast("กรุณาเลือก Site/Job",true);return;}
+  let base=toBase(selProd,qty,selUnit);
+  if(base===null){toast("ไม่สามารถแปลงหน่วยได้",true);return;}
+  const outTypes=["SALE","REQUISITION"];
+  const signed=outTypes.includes(selType)?-Math.abs(base):Math.abs(base);
+  const now=new Date();
+  const tx={
+    id:"TX"+String(TXNS.length+1).padStart(4,"0"),
+    date:now.toLocaleDateString("sv-SE"),
+    time:now.toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"}),
+    productId:selProd.id,type:selType,inputQty:qty,inputUnit:selUnit,baseQty:signed,
+    reason,note,user,
+    jobId:selJob?selJob.id:null,
+    reqRef:document.getElementById("ret-req").value.trim()||null,
+    synced:false,
+  };
+  TXNS.unshift(tx);
+  selProd.stock=parseFloat((selProd.stock+signed).toFixed(4));
+  resetForm();
+  updPendingBadge();
+  // auto-sync if URL configured
+  if(APPS_SCRIPT_URL) syncToSheets();
+  else toast("✓ บันทึกแล้ว — กด Sync เพื่ออัปโหลด");
+}
+
+function resetForm(){
+  ["psearch","qty","reason","note","ret-req","jsearch"].forEach(x=>{const el=document.getElementById(x);if(el)el.value=x==="qty"?"1":""});
+  document.getElementById("usersel").value="";
+  document.getElementById("pcard").classList.remove("show");
+  document.getElementById("uchips").innerHTML="";
+  document.getElementById("bprev").style.display="none";
+  document.getElementById("seljobd").style.display="none";
+  selProd=null;selUnit=null;selJob=null;
+}
+
+// ══ STOCK ══
+function renderStock(f=""){
+  const t=f.toLowerCase();
+  document.getElementById("slist").innerHTML=PRODS.filter(p=>!t||p.id.toLowerCase().includes(t)||p.name.toLowerCase().includes(t))
+    .map(p=>{
+      const nc=p.stock<=0?"bd":p.stock<=p.reorder?"wn":"ok";
+      const bc=p.stock<=0?"bbd":p.stock<=p.reorder?"bwn":"bok";
+      const icon=p.stock<=0?"⛔":p.stock<=p.reorder?"⚠️":"✓";
+      return`<div class="si" onclick="switchPage('form');setTimeout(()=>selProd_('${p.id}'),60)">
+        <div class="sibadge ${bc}">${icon}</div>
+        <div class="siinfo"><div class="sicode">${p.id}</div><div class="siname">${p.name}</div><div class="sicode" style="margin-top:1px">${p.cat}</div></div>
+        <div class="siqty"><div class="sinum ${nc}">${p.stock.toLocaleString("th-TH")}</div><div class="siunit">${p.baseUnit}</div></div></div>`;
+    }).join("")||`<div class="empty">ไม่พบสินค้า</div>`;
+}
+function filterStock(v){renderStock(v);}
+
+// ══ HISTORY ══
+function renderHistory(){
+  document.getElementById("txlist").innerHTML=TXNS.slice(0,50).map(tx=>{
+    const p=PRODS.find(x=>x.id===tx.productId);
+    const m=TMETA[tx.type]||{};
+    const sgn=tx.baseQty>=0?"+":"";
+    const job=tx.jobId?`<span class="txjob">🏗️ ${tx.jobId}</span>`:"";
+    const ret=tx.reqRef?`<span class="txjob" style="border-color:var(--purple);color:var(--purple)">↩️ ${tx.reqRef}</span>`:"";
+    const pend=!tx.synced?`<span class="txjob" style="border-color:var(--muted);color:var(--muted)">⏳ รอ sync</span>`:"";
+    return`<div class="txi" style="--c:${m.color}">
+      <div class="txrow"><span class="txtype">${m.icon} ${m.label}</span><span class="txqty">${sgn}${tx.baseQty} ${p?p.baseUnit:""}</span></div>
+      <div class="txname">${p?p.name:tx.productId}</div>
+      <div class="txmeta">${tx.date} ${tx.time} · ${tx.inputQty} ${tx.inputUnit} · ${tx.reason} · ${tx.user}</div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:3px">${job}${ret}${pend}</div>
+      ${tx.note?`<div class="txmeta" style="margin-top:2px">📝 ${tx.note}</div>`:""}
+    </div>`;
+  }).join("")||`<div class="empty">ยังไม่มีรายการ</div>`;
+}
+
+// ══ JOBS ══
+function renderJobs(){
+  document.getElementById("jobslist").innerHTML=JOBS.map(j=>{
+    const jTx=TXNS.filter(t=>t.jobId===j.id);
+    const outs=jTx.filter(t=>t.type==="REQUISITION");
+    const rets=jTx.filter(t=>t.type==="RETURN");
+    const byP={};
+    outs.forEach(t=>{byP[t.productId]=byP[t.productId]||{out:0,ret:0};byP[t.productId].out+=Math.abs(t.baseQty);});
+    rets.forEach(t=>{byP[t.productId]=byP[t.productId]||{out:0,ret:0};byP[t.productId].ret+=Math.abs(t.baseQty);});
+    const rows=Object.entries(byP).map(([pid,v])=>{
+      const p=PRODS.find(x=>x.id===pid);
+      const net=parseFloat((v.out-v.ret).toFixed(4));
+      return`<div class="jitem"><span class="ji-nm">${p?p.name:pid}</span><span class="ji-out">−${v.out} ${p?p.baseUnit:""}</span><span class="ji-ret">+${v.ret}</span><span class="ji-net">${net} ${p?p.baseUnit:""}</span></div>`;
+    }).join("");
+    const isLate=j.due&&j.status==="open"&&new Date(j.due)<new Date();
+    const dueStr=j.due?`<div style="font-size:11px;color:var(--muted);margin-top:3px">📅 กำหนดคืน: <span class="${isLate?"dlate":""}">${j.due}${isLate?" ⚠ เกินกำหนด":""}</span></div>`:"";
+    return`<div class="jcard">
+      <div class="jch"><div><div class="jcid">${j.id}</div><div class="jcname">${j.name}</div><div class="jcsite">📍 ${j.site} · 👤 ${j.pm}</div>${dueStr}</div><div class="jbadge ${j.status==="open"?"jbo":"jbd"}">${j.status==="open"?"เปิด":"เสร็จ"}</div></div>
+      <div class="jstats">
+        <div class="jstat"><label>เบิก</label><span style="color:var(--warn)">${outs.length} ครั้ง</span></div>
+        <div class="jstat"><label>คืน</label><span style="color:var(--purple)">${rets.length} ครั้ง</span></div>
+        <div class="jstat"><label>สินค้า</label><span style="color:var(--accent)">${Object.keys(byP).length} ชนิด</span></div>
+      </div>
+      ${rows?`<div class="jtbl"><div class="jtblhdr"><span>สินค้า</span><span style="display:flex;gap:10px"><span>เบิกออก</span><span>คืน</span><span>สุทธิค้าง</span></span></div>${rows}</div>`:""}
+      ${j.status==="open"?`<button onclick="closeJob('${j.id}')" style="background:none;border:1px solid var(--border);border-radius:var(--rsm);padding:6px 14px;color:var(--muted);font-size:11px;cursor:pointer;margin-top:9px;font-family:var(--font)">✓ ปิด Job นี้</button>`:""}
+    </div>`;
+  }).join("")||`<div class="empty">ยังไม่มี Job</div>`;
+}
+function closeJob(id){const j=JOBS.find(x=>x.id===id);if(j){j.status="done";renderJobs();toast("ปิด Job: "+id);if(APPS_SCRIPT_URL)apiPost({action:"closeJob",jobId:id});}}
+
+// ══════════════════════════════════════════════════════════
+// GOOGLE SHEETS SYNC
+// ══════════════════════════════════════════════════════════
+function saveUrl(){
+  APPS_SCRIPT_URL=document.getElementById("api-url").value.trim();
+  localStorage.setItem('inv_api_url',APPS_SCRIPT_URL);
+}
+
+// Apps Script CORS fix: ใช้ GET เท่านั้น ส่ง data ผ่าน query string
+async function apiGet(params){
+  const url=new URL(APPS_SCRIPT_URL);
+  Object.entries(params).forEach(([k,v])=>url.searchParams.set(k,String(v)));
+  const r=await fetch(url.toString(),{redirect:"follow"});
+  if(!r.ok) throw new Error("HTTP "+r.status);
+  return r.json();
+}
+
+// POST → แปลงเป็น GET โดยส่ง data เป็น JSON encoded ใน query param
+async function apiPost(payload){
+  const url=new URL(APPS_SCRIPT_URL);
+  url.searchParams.set("action", payload.action||"");
+  // ส่ง data/jobId เป็น encoded JSON
+  if(payload.data)  url.searchParams.set("data",  encodeURIComponent(JSON.stringify(payload.data)));
+  if(payload.jobId) url.searchParams.set("jobId", payload.jobId);
+  const r=await fetch(url.toString(),{redirect:"follow"});
+  if(!r.ok) throw new Error("HTTP "+r.status);
+  return r.json();
+}
+
+async function testConnection(){
+  if(!APPS_SCRIPT_URL){toast("กรุณาวาง URL ก่อน",true);return;}
+  const st=document.getElementById("url-status");
+  st.className="url-status";st.textContent="กำลังทดสอบ...";st.style.display="block";
+  try{
+    const r=await apiGet({action:""});
+    if(r.ok){
+      st.className="url-status ok";
+      st.textContent="✓ เชื่อมต่อสำเร็จ — พร้อม Sync";
+    } else {
+      st.className="url-status err";
+      st.textContent="✗ API ตอบกลับผิดพลาด: "+(r.error||"unknown");
+    }
+  }catch(e){
+    st.className="url-status err";
+    st.textContent="✗ CORS/Network error — ดูวิธีแก้ด้านล่าง";
+    // show CORS help
+    document.getElementById("cors-help").style.display="block";
+  }
+}
+
+async function loadFromSheets(){
+  if(!APPS_SCRIPT_URL){toast("กรุณาตั้งค่า URL ก่อน",true);switchPage("settings");return;}
+  setSyncState("syncing","กำลังโหลด...");
+  try{
+    const [pr,jr,sr]=await Promise.all([
+      apiGet({action:"getProducts"}),
+      apiGet({action:"getJobs"}),
+      apiGet({action:"getStock"}),
+    ]);
+    if(pr.ok&&pr.data.length){
+      pr.data.forEach(p=>{
+        const ex=PRODS.find(x=>x.id===p.id);
+        if(ex){Object.assign(ex,p);}else PRODS.push({...p,stock:0});
+      });
+    }
+    if(jr.ok&&jr.data.length){
+      jr.data.forEach(j=>{
+        const ex=JOBS.find(x=>x.id===j.id);
+        if(ex){Object.assign(ex,j);}else JOBS.unshift(j);
+      });
+    }
+    if(sr.ok&&sr.data.length){
+      sr.data.forEach(s=>{
+        const p=PRODS.find(x=>x.id===s.productId);
+        if(p)p.stock=parseFloat(s.balance)||0;
+      });
+    }
+    setSyncState("synced","✓ โหลดแล้ว");
+    toast("✓ โหลดข้อมูลจาก Sheets สำเร็จ");
+  }catch(e){setSyncState("error","✗ โหลดไม่ได้");toast("โหลดข้อมูลไม่ได้: "+e.message,true);}
+}
+
+async function syncToSheets(){
+  if(!APPS_SCRIPT_URL){updPendingBadge();return;}  // silent if no URL
+  const pending=TXNS.filter(t=>!t.synced);
+  const newJobs=JOBS.filter(j=>j._new);
+  if(!pending.length&&!newJobs.length){toast("ไม่มีรายการรอ sync");return;}
+  setSyncState("syncing","กำลัง sync...");
+  try{
+    const r=await apiPost({action:"syncAll",data:{transactions:pending,jobs:newJobs}});
+    if(r.ok){
+      pending.forEach(t=>t.synced=true);
+      newJobs.forEach(j=>delete j._new);
+      setSyncState("synced","✓ Synced");
+      updPendingBadge();
+      toast("✓ Sync สำเร็จ "+r.txAdded+" transactions");
+    }else{setSyncState("error","✗ Error");toast("Sync ผิดพลาด: "+r.error,true);}
+  }catch(e){setSyncState("error","✗ ไม่ได้");toast("Sync ไม่ได้: "+e.message,true);}
+}
+
+function setSyncState(state,label){
+  const btn=document.getElementById("sync-btn");
+  btn.className="sync-btn "+state;
+  document.getElementById("sync-label").textContent=label;
+  if(state==="syncing")document.getElementById("sync-icon").textContent="⟳";
+  else if(state==="synced")document.getElementById("sync-icon").textContent="✓";
+  else if(state==="error")document.getElementById("sync-icon").textContent="✗";
+  else document.getElementById("sync-icon").textContent="☁";
+  if(state!=="syncing")setTimeout(()=>{btn.className="sync-btn";document.getElementById("sync-icon").textContent="☁";document.getElementById("sync-label").textContent="Sync";},3000);
+}
+
+function updPendingBadge(){
+  const n=TXNS.filter(t=>!t.synced).length+JOBS.filter(j=>j._new).length;
+  const b1=document.getElementById("pending-count");
+  const b2=document.getElementById("pending-big");
+  if(b1){b1.textContent=n;b1.style.display=n>0?"inline":"none";}
+  if(b2)b2.textContent=n;
+}
+
+function clearPending(){TXNS.forEach(t=>t.synced=true);JOBS.forEach(j=>delete j._new);updPendingBadge();toast("ล้าง queue แล้ว");}
+
+// ══════════════════════════════════════════════════════════
+// EXPORT / REPORTS
+// ══════════════════════════════════════════════════════════
+function initExportPage(){
+  const selJ=document.getElementById("rpt-job");
+  const selJ2=document.getElementById("rpt-job2");
+  if(selJ){
+    const opts='<option value="">ทุก Job</option>'+JOBS.map(j=>`<option value="${j.id}">${j.id} — ${j.name}</option>`).join("");
+    selJ.innerHTML=opts;selJ2.innerHTML=opts;
+  }
+  // default date range: this month
+  const now=new Date();
+  const y=now.getFullYear(),m=String(now.getMonth()+1).padStart(2,"0");
+  document.getElementById("rpt-from").value=`${y}-${m}-01`;
+  document.getElementById("rpt-to").value=now.toLocaleDateString("sv-SE");
+}
+
+function csvEscape(v){const s=String(v==null?"":v);return s.includes(",")||s.includes('"')||s.includes("\n")?`"${s.replace(/"/g,'""')}"`:`${s}`;}
+function toCSV(rows){return rows.map(r=>r.map(csvEscape).join(",")).join("\n");}
+function downloadCSV(content,filename){
+  const bom="\uFEFF"; // BOM for Thai in Excel
+  const blob=new Blob([bom+content],{type:"text/csv;charset=utf-8;"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=filename;a.click();
+}
+
+function exportStockCSV(){
+  const rows=[["รหัสสินค้า","ชื่อสินค้า","หมวดหมู่","หน่วยฐาน","คงเหลือ","Reorder Point","สถานะ"]];
+  PRODS.forEach(p=>{
+    const st=p.stock<=0?"หมด":p.stock<=p.reorder?"ต่ำกว่า Reorder":"ปกติ";
+    rows.push([p.id,p.name,p.cat,p.baseUnit,p.stock,p.reorder,st]);
+  });
+  downloadCSV(toCSV(rows),`stock_summary_${today()}.csv`);
+  toast("✓ Export Stock CSV แล้ว");
+}
+
+function exportTxCSV(){
+  const from=document.getElementById("rpt-from").value;
+  const to  =document.getElementById("rpt-to").value;
+  const type=document.getElementById("rpt-type").value;
+  const job =document.getElementById("rpt-job").value;
+  let txns=TXNS;
+  if(from)txns=txns.filter(t=>t.date>=from);
+  if(to)  txns=txns.filter(t=>t.date<=to);
+  if(type)txns=txns.filter(t=>t.type===type);
+  if(job) txns=txns.filter(t=>t.jobId===job);
+  const rows=[["TX ID","วันที่","เวลา","รหัสสินค้า","ชื่อสินค้า","ประเภท","จำนวน(input)","หน่วย(input)","base_qty","เหตุผล","ผู้บันทึก","หมายเหตุ","Job ID","REQ Ref"]];
+  txns.forEach(t=>{
+    const p=PRODS.find(x=>x.id===t.productId);
+    rows.push([t.id,t.date,t.time,t.productId,p?p.name:"",t.type,t.inputQty,t.inputUnit,t.baseQty,t.reason,t.user,t.note||"",t.jobId||"",t.reqRef||""]);
+  });
+  downloadCSV(toCSV(rows),`transactions_${from}_${to}.csv`);
+  toast("✓ Export "+txns.length+" รายการ");
+}
+
+function exportJobCSV(){
+  const jid=document.getElementById("rpt-job2").value;
+  const jst=document.getElementById("rpt-jstatus").value;
+  let jobs=JOBS;
+  if(jid)jobs=jobs.filter(j=>j.id===jid);
+  if(jst)jobs=jobs.filter(j=>j.status===jst);
+  const rows=[["Job ID","ชื่องาน","Site","ผู้รับผิดชอบ","กำหนดคืน","สถานะ","รหัสสินค้า","ชื่อสินค้า","หน่วย","เบิกออก","คืน","สุทธิค้าง"]];
+  jobs.forEach(j=>{
+    const jTx=TXNS.filter(t=>t.jobId===j.id);
+    const byP={};
+    jTx.filter(t=>t.type==="REQUISITION").forEach(t=>{byP[t.productId]=byP[t.productId]||{out:0,ret:0};byP[t.productId].out+=Math.abs(t.baseQty);});
+    jTx.filter(t=>t.type==="RETURN").forEach(t=>{byP[t.productId]=byP[t.productId]||{out:0,ret:0};byP[t.productId].ret+=Math.abs(t.baseQty);});
+    if(Object.keys(byP).length===0){rows.push([j.id,j.name,j.site,j.pm,j.due,j.status,"","","","","",""]);return;}
+    Object.entries(byP).forEach(([pid,v],i)=>{
+      const p=PRODS.find(x=>x.id===pid);
+      const net=parseFloat((v.out-v.ret).toFixed(4));
+      rows.push(i===0?[j.id,j.name,j.site,j.pm,j.due,j.status,pid,p?p.name:"",p?p.baseUnit:"",v.out,v.ret,net]:["","","","","","",pid,p?p.name:"",p?p.baseUnit:"",v.out,v.ret,net]);
+    });
+  });
+  downloadCSV(toCSV(rows),`jobs_summary_${today()}.csv`);
+  toast("✓ Export Job Summary CSV แล้ว");
+}
+
+function exportLowStockCSV(){
+  const low=PRODS.filter(p=>p.stock<=p.reorder);
+  const rows=[["รหัสสินค้า","ชื่อสินค้า","หมวดหมู่","หน่วย","คงเหลือ","Reorder Point","ต้องสั่งเพิ่ม"]];
+  low.forEach(p=>rows.push([p.id,p.name,p.cat,p.baseUnit,p.stock,p.reorder,Math.max(0,p.reorder-p.stock)]));
+  downloadCSV(toCSV(rows),`low_stock_${today()}.csv`);
+  toast("✓ Export Low Stock "+low.length+" รายการ");
+}
+
+function printReport(type){
+  const area=document.getElementById("print-area");
+  const now=new Date().toLocaleDateString("th-TH",{year:"numeric",month:"long",day:"numeric"});
+  let html=`<div class="print-hdr"><h1 style="font-size:16px;margin-bottom:4px">รายงานระบบ Inventory</h1><div style="font-size:12px;color:#555">พิมพ์เมื่อ: ${now}</div></div>`;
+
+  if(type==="stock"){
+    html+=`<h2>📋 สรุปสต็อกคงเหลือ</h2><table><tr><th>รหัส</th><th>ชื่อสินค้า</th><th>หมวด</th><th>คงเหลือ</th><th>หน่วย</th><th>Reorder</th><th>สถานะ</th></tr>`;
+    PRODS.forEach(p=>{const st=p.stock<=0?"⛔ หมด":p.stock<=p.reorder?"⚠ ต่ำ":"✓ ปกติ";html+=`<tr><td>${p.id}</td><td>${p.name}</td><td>${p.cat}</td><td style="text-align:right">${p.stock}</td><td>${p.baseUnit}</td><td style="text-align:right">${p.reorder}</td><td>${st}</td></tr>`;});
+    html+="</table>";
+  } else if(type==="transactions"){
+    const from=document.getElementById("rpt-from").value;
+    const to=document.getElementById("rpt-to").value;
+    const ttype=document.getElementById("rpt-type").value;
+    const tjob=document.getElementById("rpt-job").value;
+    let txns=TXNS;
+    if(from)txns=txns.filter(t=>t.date>=from);
+    if(to)txns=txns.filter(t=>t.date<=to);
+    if(ttype)txns=txns.filter(t=>t.type===ttype);
+    if(tjob)txns=txns.filter(t=>t.jobId===tjob);
+    html+=`<h2>🕐 ประวัติ Transaction (${from} ถึง ${to})</h2><table><tr><th>TX ID</th><th>วันที่</th><th>สินค้า</th><th>ประเภท</th><th>จำนวน</th><th>หน่วย</th><th>base_qty</th><th>เหตุผล</th><th>ผู้บันทึก</th><th>Job</th></tr>`;
+    txns.forEach(t=>{const p=PRODS.find(x=>x.id===t.productId);const m=TMETA[t.type]||{};html+=`<tr><td style="font-family:monospace;font-size:10px">${t.id}</td><td>${t.date}</td><td>${p?p.name:t.productId}</td><td>${m.label||t.type}</td><td style="text-align:right">${t.inputQty}</td><td>${t.inputUnit}</td><td style="text-align:right">${t.baseQty}</td><td>${t.reason}</td><td>${t.user}</td><td>${t.jobId||""}</td></tr>`;});
+    html+="</table>";
+  } else if(type==="jobs"){
+    html+=`<h2>🏗️ สรุป Site / Job</h2>`;
+    JOBS.forEach(j=>{
+      const jTx=TXNS.filter(t=>t.jobId===j.id);
+      const outs=jTx.filter(t=>t.type==="REQUISITION");
+      const rets=jTx.filter(t=>t.type==="RETURN");
+      const byP={};
+      outs.forEach(t=>{byP[t.productId]=byP[t.productId]||{out:0,ret:0};byP[t.productId].out+=Math.abs(t.baseQty);});
+      rets.forEach(t=>{byP[t.productId]=byP[t.productId]||{out:0,ret:0};byP[t.productId].ret+=Math.abs(t.baseQty);});
+      html+=`<h2 style="margin-top:16px">${j.id} — ${j.name}</h2><div style="font-size:11px;color:#555;margin-bottom:6px">📍 ${j.site} · 👤 ${j.pm} · กำหนด: ${j.due||"—"} · สถานะ: ${j.status==="open"?"เปิด":"เสร็จ"}</div>`;
+      html+=`<table><tr><th>รหัสสินค้า</th><th>ชื่อสินค้า</th><th>หน่วย</th><th>เบิกออก</th><th>คืน</th><th>สุทธิค้าง</th></tr>`;
+      Object.entries(byP).forEach(([pid,v])=>{const p=PRODS.find(x=>x.id===pid);const net=(v.out-v.ret).toFixed(4);html+=`<tr><td>${pid}</td><td>${p?p.name:pid}</td><td>${p?p.baseUnit:""}</td><td style="text-align:right">${v.out}</td><td style="text-align:right">${v.ret}</td><td style="text-align:right;font-weight:600">${net}</td></tr>`;});
+      html+="</table>";
+    });
+  } else if(type==="lowstock"){
+    const low=PRODS.filter(p=>p.stock<=p.reorder);
+    html+=`<h2>⚠️ สินค้าต่ำกว่า Reorder Point (${low.length} รายการ)</h2><table><tr><th>รหัส</th><th>ชื่อสินค้า</th><th>คงเหลือ</th><th>หน่วย</th><th>Reorder</th><th>ต้องสั่งเพิ่ม</th></tr>`;
+    low.forEach(p=>html+=`<tr><td>${p.id}</td><td>${p.name}</td><td style="text-align:right;color:red">${p.stock}</td><td>${p.baseUnit}</td><td style="text-align:right">${p.reorder}</td><td style="text-align:right;font-weight:600">${Math.max(0,p.reorder-p.stock)}</td></tr>`);
+    html+="</table>";
+  }
+
+  area.innerHTML=html;
+  window.print();
+}
+
+function today(){return new Date().toLocaleDateString("sv-SE");}
+
+// ══ TOAST ══
+let tt;
+function toast(msg,isErr=false){const el=document.getElementById("toast");el.textContent=msg;el.className="toast "+(isErr?"err":"suc")+" show";clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("show"),2800);}
+
+// ══ SCANNER ══
+let stream=null;
+async function openScanner(){
+  document.getElementById("sovl").classList.add("open");
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});document.getElementById("svid").srcObject=stream;}
+  catch(e){toast("ไม่สามารถเปิดกล้องได้",true);}
+}
+function closeScanner(){document.getElementById("sovl").classList.remove("open");if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}document.getElementById("mbc").value="";}
+function manBC(){const c=document.getElementById("mbc").value.trim().toUpperCase();const p=PRODS.find(x=>x.id===c);if(p){closeScanner();selProd_(p.id);toast("พบสินค้า: "+p.id);}else toast("ไม่พบรหัส: "+c,true);}
+document.getElementById("mbc").addEventListener("keydown",e=>{if(e.key==="Enter")manBC();});
+
+// init
+updPendingBadge();
+
+// ══════════════════════════════════════════════════════════
+// CATEGORY BROWSE
+// ══════════════════════════════════════════════════════════
+let browseMode = 'search';   // 'search' | 'cat'
+let activeCat  = null;
+let mfBrowseMode = 'search';
+let mfActiveCat  = null;
+
+function getCategories() {
+  return [...new Set(PRODS.map(p => p.cat))];
+}
+
+function setBrowse(mode) {
+  browseMode = mode;
+  document.getElementById('browse-search').style.display = mode==='search' ? 'block' : 'none';
+  document.getElementById('browse-cat').style.display    = mode==='cat'    ? 'block' : 'none';
+  document.getElementById('bt-search').classList.toggle('active', mode==='search');
+  document.getElementById('bt-cat').classList.toggle('active', mode==='cat');
+  if (mode === 'cat') renderCatBrowse();
+}
+
+function renderCatBrowse() {
+  const cats = getCategories();
+  if (!activeCat) activeCat = cats[0];
+
+  // tabs
+  document.getElementById('cat-tabs').innerHTML = cats.map(cat =>
+    `<button class="cat-chip ${cat===activeCat?'active':''}" onclick="selectCat('${cat}')">${cat}</button>`
+  ).join('');
+
+  // grid
+  const items = PRODS.filter(p => p.cat === activeCat);
+  document.getElementById('cat-grid').innerHTML = items.map(p => {
+    const sc = p.stock <= 0 ? 'color:var(--danger)' : p.stock <= p.reorder ? 'color:var(--warn)' : 'color:var(--accent)';
+    return `<div class="cat-item" onclick="catSelProd('${p.id}')">
+      <div class="cat-item-code">${p.id}</div>
+      <div class="cat-item-name">${p.name}</div>
+      <div class="cat-item-stock"><span style="${sc}">${p.stock}</span> ${p.baseUnit}</div>
+    </div>`;
+  }).join('') || '<div style="font-size:12px;color:var(--muted);grid-column:span 2;padding:12px">ไม่มีสินค้าในหมวดนี้</div>';
+}
+
+function selectCat(cat) {
+  activeCat = cat;
+  renderCatBrowse();
+}
+
+function catSelProd(id) {
+  selProd_(id);
+  setBrowse('search'); // switch back to search view after selection
+}
+
+// ── Mini-form category browse ──
+function setMfBrowse(mode) {
+  mfBrowseMode = mode;
+  document.getElementById('mf-browse-search').style.display = mode==='search' ? 'block' : 'none';
+  document.getElementById('mf-browse-cat').style.display    = mode==='cat'    ? 'block' : 'none';
+  document.getElementById('mf-bt-search').classList.toggle('active', mode==='search');
+  document.getElementById('mf-bt-cat').classList.toggle('active', mode==='cat');
+  if (mode === 'cat') renderMfCatBrowse();
+}
+
+function renderMfCatBrowse() {
+  const cats = getCategories();
+  if (!mfActiveCat) mfActiveCat = cats[0];
+
+  document.getElementById('mf-cat-tabs').innerHTML = cats.map(cat =>
+    `<button class="cat-chip ${cat===mfActiveCat?'active':''}" onclick="selectMfCat('${cat}')">${cat}</button>`
+  ).join('');
+
+  const items = PRODS.filter(p => p.cat === mfActiveCat);
+  document.getElementById('mf-cat-grid').innerHTML = items.map(p => {
+    const sc = p.stock <= 0 ? 'color:var(--danger)' : p.stock <= p.reorder ? 'color:var(--warn)' : 'color:var(--accent)';
+    return `<div class="cat-item" onclick="mfCatSelProd('${p.id}')">
+      <div class="cat-item-code">${p.id}</div>
+      <div class="cat-item-name">${p.name}</div>
+      <div class="cat-item-stock"><span style="${sc}">${p.stock}</span> ${p.baseUnit}</div>
+    </div>`;
+  }).join('') || '<div style="font-size:12px;color:var(--muted);grid-column:span 2;padding:12px">ไม่มีสินค้า</div>';
+}
+
+function selectMfCat(cat) {
+  mfActiveCat = cat;
+  renderMfCatBrowse();
+}
+
+function mfCatSelProd(id) {
+  mfSelProd_(id);
+  setMfBrowse('search');
+}
+
+
+// ══════════════════════════════════════════════════════════
+// MODE: SINGLE / BATCH
+// ══════════════════════════════════════════════════════════
+let currentMode = 'single';
+let bSelType = 'IN', bSelJob = null;
+let batchItems = []; // [{prod, qty, unit, baseQty, note}]
+let mfSelProd = null;
+
+// last-used memory for prefill
+let lastUsed = JSON.parse(localStorage.getItem('inv_last') || '{}');
+
+function setMode(mode) {
+  currentMode = mode;
+  document.getElementById('single-mode').style.display = mode === 'single' ? 'block' : 'none';
+  document.getElementById('batch-mode').style.display  = mode === 'batch'  ? 'block' : 'none';
+  document.getElementById('mode-single').classList.toggle('active', mode === 'single');
+  document.getElementById('mode-batch').classList.toggle('active', mode === 'batch');
+  if (mode === 'single') showPrefillBar();
+}
+
+// ── PREFILL BAR ──────────────────────────────────────────
+function showPrefillBar() {
+  const bar = document.getElementById('prefill-bar');
+  if (!lastUsed.job && !lastUsed.user && !lastUsed.reason) { bar.style.display='none'; return; }
+  const parts = [];
+  if (lastUsed.job)    parts.push('Job: ' + lastUsed.job);
+  if (lastUsed.user)   parts.push(lastUsed.user);
+  if (lastUsed.reason) parts.push(lastUsed.reason);
+  document.getElementById('prefill-label').textContent = parts.join(' · ');
+  bar.style.display = 'flex';
+}
+
+function applyPrefill() {
+  if (lastUsed.type) {
+    const btn = document.querySelector(`.tbtn[data-t="${lastUsed.type}"]`);
+    if (btn) setType(btn);
+  }
+  if (lastUsed.job) {
+    const j = JOBS.find(x => x.id === lastUsed.job);
+    if (j) selJob_(j.id);
+  }
+  if (lastUsed.reason) document.getElementById('reason').value = lastUsed.reason;
+  if (lastUsed.user)   document.getElementById('usersel').value = lastUsed.user;
+  toast('✓ ใส่ข้อมูลล่าสุดแล้ว');
+}
+
+function saveLastUsed(tx) {
+  lastUsed = { type: tx.type, job: tx.jobId, reason: tx.reason, user: tx.user };
+  localStorage.setItem('inv_last', JSON.stringify(lastUsed));
+}
+
+// Override submitTx to save last used
+const _origSubmit = submitTx;
+submitTx = function() {
+  // capture before reset
+  const type   = selType;
+  const jobId  = selJob ? selJob.id : null;
+  const reason = document.getElementById('reason').value.trim();
+  const user   = document.getElementById('usersel').value;
+  _origSubmit();
+  // if form was valid (tx was added), save
+  if (TXNS.length && !TXNS[0].synced === false || TXNS.length) {
+    saveLastUsed({ type, jobId, reason, user });
+    showPrefillBar();
+  }
+};
+
+// ══ BATCH TYPE ══
+function setBType(el) {
+  document.querySelectorAll('#b-tgrid .tbtn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active'); bSelType = el.dataset.t;
+  const nj = ['REQUISITION','RETURN'].includes(bSelType);
+  document.getElementById('b-job-section').style.display = nj ? 'block' : 'none';
+}
+
+// ══ BATCH JOB ══
+function bOpenJobDrop() { bBuildJobDrop(document.getElementById('b-jsearch').value); }
+function bSearchJob(q)  { bBuildJobDrop(q); }
+function bBuildJobDrop(q) {
+  const dl = document.getElementById('b-jdrop'), t = q.toLowerCase().trim();
+  const newBtn = `<div class="di" onclick="bShowNJForm('${q.trim().replace(/'/g,"\'")}')"><div class="dc" style="color:var(--accent2)">+ สร้าง Job ใหม่</div><div class="dn" style="font-size:12px">${q.trim()||'กรอกรายละเอียด...'}</div></div>`;
+  const m = JOBS.filter(j => !t || j.id.toLowerCase().includes(t) || j.name.toLowerCase().includes(t)).slice(0,5);
+  dl.innerHTML = m.map(j => `<div class="di" onclick="bSelJob_('${j.id}')"><div class="dc">${j.id}</div><div class="dn">${j.name}</div><div class="dm">📍 ${j.site} · 👤 ${j.pm}</div></div>`).join('') + newBtn;
+  dl.classList.add('open');
+}
+function bSelJob_(id) {
+  bSelJob = JOBS.find(j => j.id === id);
+  document.getElementById('b-jdrop').classList.remove('open');
+  document.getElementById('b-jsearch').value = bSelJob.name;
+  document.getElementById('b-sj-id').textContent   = bSelJob.id;
+  document.getElementById('b-sj-nm').textContent   = bSelJob.name;
+  document.getElementById('b-sj-site').textContent = '📍 ' + bSelJob.site + ' · 👤 ' + bSelJob.pm;
+  document.getElementById('b-seljobd').style.display = 'block';
+}
+function bClearJob() { bSelJob = null; document.getElementById('b-seljobd').style.display='none'; document.getElementById('b-jsearch').value=''; }
+function bShowNJForm(pf) { /* reuse single-mode addNewJob logic via temp switch */ showNJForm(pf); }
+
+document.addEventListener('click', e => {
+  if (!document.getElementById('b-jswrap')?.contains(e.target)) document.getElementById('b-jdrop').classList.remove('open');
+  if (!document.getElementById('mf-swrap')?.contains(e.target)) document.getElementById('mf-drop').classList.remove('open');
+});
+
+// ══ MINI FORM (add item in batch) ══
+function mfOpen() {
+  document.getElementById('mini-form').classList.add('open');
+  document.getElementById('add-item-btn').style.display = 'none';
+  mfSelProd = null;
+  document.getElementById('mf-psearch').value = '';
+  document.getElementById('mf-pcard').style.display = 'none';
+  document.getElementById('mf-qty').value = '1';
+  document.getElementById('mf-unit').innerHTML = '<option value="">— หน่วย —</option>';
+  document.getElementById('mf-note').value = '';
+  document.getElementById('mf-prev').style.display = 'none';
+}
+
+function mfClose() {
+  document.getElementById('mini-form').classList.remove('open');
+  document.getElementById('add-item-btn').style.display = 'block';
+}
+
+function mfSearch(q) {
+  const dl = document.getElementById('mf-drop'), t = q.toLowerCase().trim();
+  if (!t) { dl.classList.remove('open'); return; }
+  const m = PRODS.filter(p => p.id.toLowerCase().includes(t) || p.name.toLowerCase().includes(t)).slice(0,7);
+  dl.innerHTML = m.length
+    ? m.map(p => `<div class="di" onclick="mfSelProd_('${p.id}')"><div class="dc">${p.id}</div><div class="dn">${p.name}</div><div class="dm">${p.cat} · ${p.stock} ${p.baseUnit}</div></div>`).join('')
+    : `<div class="di"><span style="color:var(--muted);font-size:12px">ไม่พบสินค้า</span></div>`;
+  dl.classList.add('open');
+}
+
+function mfSelProd_(id) {
+  mfSelProd = PRODS.find(p => p.id === id);
+  document.getElementById('mf-drop').classList.remove('open');
+  document.getElementById('mf-psearch').value = mfSelProd.name;
+  document.getElementById('mf-pid').textContent   = mfSelProd.id;
+  document.getElementById('mf-pnm').textContent   = mfSelProd.name;
+  document.getElementById('mf-pmeta').textContent = mfSelProd.cat + ' · คงเหลือ ' + mfSelProd.stock + ' ' + mfSelProd.baseUnit;
+  document.getElementById('mf-pcard').style.display = 'block';
+
+  // build unit select
+  const units = [mfSelProd.baseUnit, mfSelProd.packUnit];
+  if (['RETURN','ADJUST'].includes(bSelType) && mfSelProd.wPerBase) units.push('kg');
+  const defUnit = bSelType === 'IN' ? mfSelProd.packUnit : mfSelProd.baseUnit;
+  const sel = document.getElementById('mf-unit');
+  sel.innerHTML = units.map(u => `<option value="${u}" ${u===defUnit?'selected':''}>${u}</option>`).join('');
+  mfUpdPrev();
+}
+
+function mfUpdPrev() {
+  if (!mfSelProd) return;
+  const qty  = parseFloat(document.getElementById('mf-qty').value) || 0;
+  const unit = document.getElementById('mf-unit').value;
+  const base = toBase(mfSelProd, qty, unit);
+  const prev = document.getElementById('mf-prev');
+  if (base !== null && unit !== mfSelProd.baseUnit) {
+    document.getElementById('mf-prev-val').textContent  = base.toLocaleString('th-TH');
+    document.getElementById('mf-prev-unit').textContent = mfSelProd.baseUnit;
+    prev.style.display = 'block';
+  } else prev.style.display = 'none';
+}
+
+function mfAdd() {
+  if (!mfSelProd) { toast('กรุณาเลือกสินค้า', true); return; }
+  const qty  = parseFloat(document.getElementById('mf-qty').value);
+  const unit = document.getElementById('mf-unit').value;
+  const note = document.getElementById('mf-note').value.trim();
+  if (!qty || qty <= 0) { toast('กรุณาระบุจำนวน', true); return; }
+  if (!unit) { toast('กรุณาเลือกหน่วย', true); return; }
+  const base = toBase(mfSelProd, qty, unit);
+  if (base === null) { toast('ไม่สามารถแปลงหน่วยได้', true); return; }
+
+  batchItems.push({ prod: mfSelProd, qty, unit, base, note, id: Date.now() });
+  mfClose();
+  renderBatchList();
+}
+
+// ── duplicate item (change only what's needed) ──
+function dupBatchItem(itemId) {
+  const orig = batchItems.find(x => x.id === itemId);
+  if (!orig) return;
+  batchItems.push({ ...orig, id: Date.now() });
+  renderBatchList();
+  toast('คัดลอกรายการแล้ว — แก้ไขด้านล่างได้');
+}
+
+function delBatchItem(itemId) {
+  batchItems = batchItems.filter(x => x.id !== itemId);
+  renderBatchList();
+}
+
+function renderBatchList() {
+  const list = document.getElementById('batch-list');
+  const outTypes = ['SALE','REQUISITION'];
+  list.innerHTML = batchItems.map(item => {
+    const sign = outTypes.includes(bSelType) ? '−' : '+';
+    const baseDisp = item.unit !== item.prod.baseUnit
+      ? `<div class="br-base">= ${item.base.toLocaleString('th-TH')} ${item.prod.baseUnit}</div>` : '';
+    return `<div class="batch-row">
+      <div class="br-top">
+        <div class="br-prod">
+          <div class="br-code">${item.prod.id}</div>
+          <div class="br-name">${item.prod.name}</div>
+          ${item.note ? `<div style="font-size:10px;color:var(--muted);margin-top:2px">📝 ${item.note}</div>` : ''}
+        </div>
+        <div>
+          <div class="br-qty">${sign}${item.qty.toLocaleString('th-TH')}</div>
+          <div class="br-unit">${item.unit}</div>
+        </div>
+      </div>
+      ${baseDisp}
+      <div class="br-actions">
+        <button class="br-dup" onclick="dupBatchItem(${item.id})">⧉ คัดลอก</button>
+        <button class="br-del" onclick="delBatchItem(${item.id})">✕ ลบ</button>
+      </div>
+    </div>`;
+  }).join('') || '<div class="empty" style="padding:20px">ยังไม่มีรายการ — กด + เพิ่มสินค้า</div>';
+
+  const btn = document.getElementById('batch-submit-btn');
+  const cnt = document.getElementById('batch-count');
+  if (batchItems.length > 0) { btn.style.display='block'; cnt.textContent=batchItems.length; }
+  else btn.style.display = 'none';
+}
+
+// ══ SUBMIT BATCH ══
+function submitBatch() {
+  const reason = document.getElementById('b-reason').value.trim();
+  const user   = document.getElementById('b-user').value;
+  const needJob = ['REQUISITION','RETURN'].includes(bSelType);
+  if (!reason)             { toast('กรุณาระบุเลขที่เอกสาร', true); return; }
+  if (!user)               { toast('กรุณาเลือกผู้บันทึก', true); return; }
+  if (needJob && !bSelJob) { toast('กรุณาเลือก Site/Job', true); return; }
+  if (!batchItems.length)  { toast('กรุณาเพิ่มสินค้าอย่างน้อย 1 รายการ', true); return; }
+
+  const outTypes = ['SALE','REQUISITION'];
+  const now = new Date();
+  const date = now.toLocaleDateString('sv-SE');
+  const time = now.toLocaleTimeString('th-TH', {hour:'2-digit',minute:'2-digit'});
+
+  batchItems.forEach(item => {
+    const signed = outTypes.includes(bSelType) ? -Math.abs(item.base) : Math.abs(item.base);
+    const tx = {
+      id: 'TX' + String(TXNS.length+1).padStart(4,'0'),
+      date, time, productId: item.prod.id, type: bSelType,
+      inputQty: item.qty, inputUnit: item.unit, baseQty: signed,
+      reason, note: item.note || '', user,
+      jobId: bSelJob ? bSelJob.id : null, reqRef: null,
+      synced: false,
+    };
+    TXNS.unshift(tx);
+    item.prod.stock = parseFloat((item.prod.stock + signed).toFixed(4));
+  });
+
+  saveLastUsed({ type: bSelType, jobId: bSelJob?.id, reason, user });
+  const n = batchItems.length;
+  batchItems = [];
+  renderBatchList();
+  updPendingBadge();
+  if (APPS_SCRIPT_URL) syncToSheets();
+  else toast(`✓ บันทึก ${n} รายการสำเร็จ`);
+}
+
+// init prefill bar on load
+showPrefillBar();
+
+</script>
+</body>
+</html>
