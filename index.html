@@ -167,6 +167,39 @@ select.fi option{background:var(--surface2)}
 .bt-btn{flex:1;padding:8px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rsm);color:var(--muted);font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;font-family:var(--font)}
 .bt-btn.active{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
 
+
+/* ── PRODUCTS MANAGEMENT ── */
+.prod-toolbar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.prod-toolbar input{flex:1;min-width:140px;padding:9px 12px 9px 36px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rsm);color:var(--text);font-size:13px;outline:none}
+.prod-toolbar input:focus{border-color:var(--accent2)}
+.prod-toolbar input::placeholder{color:var(--muted)}
+.prod-add-btn{padding:9px 14px;background:var(--accent);border:none;border-radius:var(--rsm);color:#0a1a14;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.prod-table{width:100%;border-collapse:collapse;font-size:12px}
+.prod-table th{background:var(--surface2);color:var(--muted);font-size:10px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;padding:8px 10px;text-align:left;border-bottom:1px solid var(--border);position:sticky;top:0}
+.prod-table td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:middle;color:var(--text)}
+.prod-table tr:hover td{background:var(--surface2)}
+.prod-table .pid{font-family:var(--mono);font-size:10px;color:var(--accent)}
+.prod-table .pname{font-size:12px;font-weight:500;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prod-table .pcat{font-size:10px;color:var(--muted)}
+.prod-table .pstock{font-family:var(--mono);font-size:12px;font-weight:600;text-align:right}
+.prod-scroll{overflow-x:auto;border-radius:var(--rsm);border:1px solid var(--border)}
+.tbl-edit{padding:4px 8px;background:none;border:1px solid var(--accent2);border-radius:5px;color:var(--accent2);font-size:10px;cursor:pointer;font-family:var(--font)}
+.tbl-del{padding:4px 8px;background:none;border:1px solid var(--danger);border-radius:5px;color:var(--danger);font-size:10px;cursor:pointer;font-family:var(--font);margin-left:4px}
+/* modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:400;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-overlay.open{display:flex}
+.modal-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px;width:100%;max-width:440px;max-height:90vh;overflow-y:auto}
+.modal-title{font-size:15px;font-weight:600;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}
+.modal-close{background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;line-height:1}
+.modal-row{display:flex;gap:8px;margin-bottom:8px}
+.modal-row .fi{font-size:13px;padding:9px 12px}
+.modal-label{font-size:10px;font-weight:600;letter-spacing:.8px;color:var(--muted);text-transform:uppercase;margin-bottom:4px;margin-top:8px}
+.modal-save{width:100%;padding:12px;background:var(--accent);border:none;border-radius:var(--rsm);color:#0a1a14;font-size:14px;font-weight:700;cursor:pointer;margin-top:12px}
+.autoload-bar{background:color-mix(in srgb,var(--accent2) 10%,transparent);border:1px solid color-mix(in srgb,var(--accent2) 30%,transparent);border-radius:var(--rsm);padding:8px 12px;font-size:11px;color:var(--muted);display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.autoload-bar.loading{border-color:var(--warn);color:var(--warn)}
+.autoload-bar.done{border-color:var(--accent);color:var(--accent)}
+.autoload-bar.err{border-color:var(--danger);color:var(--danger)}
+
 /* ── MODE TOGGLE ── */
 .mode-toggle{display:flex;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:4px;gap:4px;margin-bottom:16px}
 .mode-btn{flex:1;padding:9px 8px;border:none;border-radius:9px;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;color:var(--muted);background:none}
@@ -608,9 +641,74 @@ select.fi option{background:var(--surface2)}
   <button class="nbtn"        id="nav-stock"    onclick="switchPage('stock')"   ><span class="ni">📋</span>สต็อก</button>
   <button class="nbtn"        id="nav-history"  onclick="switchPage('history')" ><span class="ni">🕐</span>ประวัติ</button>
   <button class="nbtn"        id="nav-jobs"     onclick="switchPage('jobs')"    ><span class="ni">🏗️</span>Jobs</button>
+  <button class="nbtn"        id="nav-prods"    onclick="switchPage('prods')"   ><span class="ni">🗂️</span>สินค้า</button>
   <button class="nbtn"        id="nav-export"   onclick="switchPage('export')"  ><span class="ni">📊</span>Export</button>
   <button class="nbtn"        id="nav-settings" onclick="switchPage('settings')"><span class="ni">⚙️</span>ตั้งค่า</button>
 </nav>
+
+<!-- ══ PAGE: PRODUCTS ══ -->
+<div class="page" id="page-prods">
+  <div style="padding-top:16px">
+    <div id="autoload-bar" class="autoload-bar" style="display:none">
+      <span id="autoload-icon">⟳</span>
+      <span id="autoload-msg">กำลังโหลดสินค้าจาก Google Sheets...</span>
+    </div>
+    <div class="prod-toolbar">
+      <div style="position:relative;flex:1;min-width:140px">
+        <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px;pointer-events:none">🔍</span>
+        <input type="text" id="prod-filter" placeholder="ค้นหารหัส / ชื่อ / หมวด..." oninput="filterProds(this.value)"/>
+      </div>
+      <button class="prod-add-btn" onclick="openProdModal(null)">+ เพิ่มสินค้า</button>
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:8px" id="prod-count"></div>
+    <div class="prod-scroll">
+      <table class="prod-table">
+        <thead><tr>
+          <th>รหัส / ชื่อ</th><th>หมวด</th>
+          <th style="text-align:right">คงเหลือ</th><th>หน่วย</th><th></th>
+        </tr></thead>
+        <tbody id="prod-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<!-- PRODUCT MODAL -->
+<div class="modal-overlay" id="prod-modal">
+  <div class="modal-box">
+    <div class="modal-title">
+      <span id="modal-heading">เพิ่มสินค้าใหม่</span>
+      <button class="modal-close" onclick="closeProdModal()">✕</button>
+    </div>
+    <div class="modal-label">รหัสสินค้า *</div>
+    <input type="text" class="fi" id="m-id" placeholder="เช่น W005, P010..." style="font-size:13px"/>
+    <div class="modal-label">ชื่อสินค้า *</div>
+    <input type="text" class="fi" id="m-name" placeholder="ชื่อเต็ม..." style="font-size:13px"/>
+    <div class="modal-row" style="margin-top:8px">
+      <div style="flex:1"><div class="modal-label" style="margin-top:0">หมวดหมู่</div>
+        <input type="text" class="fi" id="m-cat" placeholder="เช่น สายไฟ, สกรู..." style="font-size:13px"/></div>
+      <div style="flex:1"><div class="modal-label" style="margin-top:0">Brand</div>
+        <input type="text" class="fi" id="m-brand" placeholder="ยี่ห้อ..." style="font-size:13px"/></div>
+    </div>
+    <div class="modal-label">หน่วยฐาน (Base Unit) *</div>
+    <input type="text" class="fi" id="m-baseunit" placeholder="เช่น เมตร, ชิ้น, ม้วน..." style="font-size:13px"/>
+    <div class="modal-row" style="margin-top:8px">
+      <div style="flex:1"><div class="modal-label" style="margin-top:0">หน่วยซื้อ (Pack Unit)</div>
+        <input type="text" class="fi" id="m-packunit" placeholder="เช่น ม้วน, โหล..." style="font-size:13px"/></div>
+      <div style="flex:1"><div class="modal-label" style="margin-top:0">จำนวนต่อ Pack</div>
+        <input type="number" class="fi" id="m-packqty" value="1" min="1" style="font-size:13px"/></div>
+    </div>
+    <div class="modal-row">
+      <div style="flex:1"><div class="modal-label">Reorder Point</div>
+        <input type="number" class="fi" id="m-reorder" value="0" min="0" style="font-size:13px"/></div>
+      <div style="flex:1"><div class="modal-label">น้ำหนัก/หน่วยฐาน (kg)</div>
+        <input type="number" class="fi" id="m-wperbase" placeholder="0.023" step="any" style="font-size:13px"/></div>
+    </div>
+    <div class="modal-label">หมายเหตุ / ขนาด</div>
+    <input type="text" class="fi" id="m-note" placeholder="เช่น 1ม้วน=100m" style="font-size:13px"/>
+    <input type="hidden" id="m-editid"/>
+    <button class="modal-save" onclick="saveProdModal()">บันทึกสินค้า</button>
+  </div>
+</div>
 
 <div class="sovl" id="sovl">
   <div class="sbox"><video id="svid" autoplay playsinline muted></video><div class="sline"></div></div>
@@ -633,14 +731,539 @@ let APPS_SCRIPT_URL = localStorage.getItem('inv_api_url') || '';
 // LOCAL DATA (fallback / demo)
 // ══════════════════════════════════════════════════════════
 let PRODS = [
-  {id:"W001",name:"สายไฟ THW BCC 1×1 sq.mm. สีดำ",    cat:"สายไฟ",      baseUnit:"เมตร",packUnit:"ม้วน",packQty:100,wPerBase:0.023,reorder:50, stock:200},
-  {id:"W002",name:"สายไฟ THW BCC 1×1 sq.mm. สีน้ำตาล",cat:"สายไฟ",      baseUnit:"เมตร",packUnit:"ม้วน",packQty:100,wPerBase:0.023,reorder:50, stock:185},
-  {id:"W003",name:"สายไฟ THW BCC 1×1.5 sq.mm. สีดำ",  cat:"สายไฟ",      baseUnit:"เมตร",packUnit:"ม้วน",packQty:100,wPerBase:0.031,reorder:50, stock:40},
-  {id:"W004",name:"สายไฟ THW BCC 1×2.5 sq.mm. สีดำ",  cat:"สายไฟ",      baseUnit:"เมตร",packUnit:"ม้วน",packQty:100,wPerBase:0.048,reorder:50, stock:100},
-  {id:"P001",name:"สกรู M5×20",                         cat:"อุปกรณ์ยึด",baseUnit:"ชิ้น",packUnit:"โหล", packQty:12, wPerBase:null, reorder:24, stock:84},
-  {id:"P002",name:"น็อต M5",                            cat:"อุปกรณ์ยึด",baseUnit:"ชิ้น",packUnit:"ถุง", packQty:50, wPerBase:null, reorder:100,stock:30},
-  {id:"P003",name:"หลอด LED 9W Philips",                cat:"หลอดไฟ",     baseUnit:"ชิ้น",packUnit:"กล่อง",packQty:6, wPerBase:null, reorder:12, stock:18},
-  {id:"C001",name:"เทปพันสายไฟ Tesa 19mm×10m สีดำ",    cat:"วัสดุ",      baseUnit:"ม้วน",packUnit:"แพ็ค",packQty:10, wPerBase:null, reorder:10, stock:8},
+  {id:"dm51xv65",name:"สกรู #7",cat:"สกรู",baseUnit:"ถุง",packUnit:"ตัว",packQty:100.0,wPerBase:null,reorder:1.0,stock:0,note:""},
+  {id:"js47ot33",name:"สกรู เกลียวปล่อย 3/4\"",cat:"เกลียวปล่อย",baseUnit:"ถุง",packUnit:"ถุง",packQty:1,wPerBase:null,reorder:4.0,stock:4.0,note:""},
+  {id:"xn63re41",name:"สกรู เกลียวปล่อย 1\"",cat:"เกลียวปล่อย",baseUnit:"ถุง",packUnit:"ถุง",packQty:1,wPerBase:null,reorder:4.0,stock:4.0,note:""},
+  {id:"tg27iq31",name:"เกลียวปล่อยปลายสว่าน น็อตหัวนูน #8x1/2\"",cat:"เกลียวปล่อย",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:1000.0,stock:1000.0,note:"1กล่อง=1000ตัว"},
+  {id:"az34tq58",name:"น็อต  น็อตหัวนูน #8x1\"",cat:"น็อต เกลียวปล่อย",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:800.0,stock:0,note:"1ถุง=100ตัว"},
+  {id:"ul84cn33",name:"ขั้วแป้นเกลียวขั้ว E27",cat:"ขั้วหลอด",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"ys45iz39",name:"ขั้วหลอดไฟห้อยยางกันน้ำ E27",cat:"ขั้วหลอด",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"aeb7b9e3",name:"SANTORY_ขั้วแป้นเล็ก เกลียว E27 LH-548",cat:"Lamp Holder ขั้วหลอดไฟเกลียว",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:5.0,note:""},
+  {id:"xc31rd17",name:"SANTORY_ขั้วแป้นใหญ่เกลียว E-27 LH538",cat:"Lamp Holder ขั้วหลอดไฟเกลียว",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:5.0,note:""},
+  {id:"hl25je67",name:"STANLEY_ไขควงเทสไฟ 66-119 5.5\" สีเหลือง",cat:"ไขควงวัดไฟ",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:7.0,note:""},
+  {id:"id35lv94",name:"SUMO ETP70 ไขควงเทสไฟ ",cat:"ไขควงวัดไฟ",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:2.0,note:""},
+  {id:"oa7h6e2u",name:"SUMO AC90 ไขควงเทสไฟ ",cat:"ไขควงวัดไฟ",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:1.0,note:""},
+  {id:"ib73va35",name:"HITACHI_CAPACITOR CLMD63 50/54 kVAR 400/415V",cat:"คาปาซิเตอร์",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"ao48nj63",name:"LUZINO_โคมดาวน์ไลท์หน้ากลม 4นิ้ว E27x1",cat:"โคมไฟ",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:0,note:"4 \" "},
+  {id:"jj60si47",name:"ชุดโคมยาว",cat:"โคมไฟ",baseUnit:"ชุด",packUnit:"ชุด",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"vm46rz73",name:"ชุดโคมสั้น",cat:"โคมไฟ",baseUnit:"ชุด",packUnit:"ชุด",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"nj90ws43",name:"EVE_LED FLOODLIGHT Best 10W แสงขาว 6,500K",cat:"โคมไฟ LED",baseUnit:"อัน",packUnit:"อัน",packQty:1.0,wPerBase:null,reorder:0,stock:2.0,note:"10 W 6,500K"},
+  {id:"kr88if53",name:"EVE_LED FLOODLIGHT Best 30W แสงขาว 6,500K",cat:"โคมไฟ LED",baseUnit:"อัน",packUnit:"อัน",packQty:1.0,wPerBase:null,reorder:0,stock:2.0,note:"30 W 6,500K"},
+  {id:"aq67mm35",name:"EVE_LED FLOODLIGHT Best 50W แสงขาว 6,500K",cat:"โคมไฟ LED",baseUnit:"อัน",packUnit:"อัน",packQty:1.0,wPerBase:null,reorder:0,stock:2.0,note:"50 W 6,500K"},
+  {id:"ts80aa76",name:"EVE_LED FLOODLIGHT Best 100W แสงขาว 6,500K",cat:"โคมไฟ LED",baseUnit:"อัน",packUnit:"อัน",packQty:1.0,wPerBase:null,reorder:0,stock:2.0,note:"100 W 6,500K"},
+  {id:"rx86td53",name:"EVE_LED FLOODLIGHT Best 100W แสงวอร์ม WarmWhite ",cat:"โคมไฟ LED",baseUnit:"อัน",packUnit:"อัน",packQty:1.0,wPerBase:null,reorder:0,stock:1.0,note:"100 W 3,000K"},
+  {id:"zg79am58",name:"EVE_LED FLOODLIGHT Best 200W แสงขาว 6,500K",cat:"โคมไฟ LED",baseUnit:"อัน",packUnit:"อัน",packQty:1.0,wPerBase:null,reorder:0,stock:3.0,note:"200 W 6,500K"},
+  {id:"jo47wc64",name:"EVE_LED FLOODLIGHT Best 200W แสงวอร์ม warmWhite ",cat:"โคมไฟ LED",baseUnit:"อัน",packUnit:"อัน",packQty:1.0,wPerBase:null,reorder:0,stock:1.0,note:"200 W 3,000K"},
+  {id:"pe89tw94",name:"EVE_LED FLOODLIGHT Best 400W แสงขาว 6,500K",cat:"โคมไฟ LED",baseUnit:"อัน",packUnit:"อัน",packQty:1.0,wPerBase:null,reorder:0,stock:2.0,note:"400 W 6,500K"},
+  {id:"rd17xo40",name:"EVE_LED FLOODLIGHT Oscar SolarCell 200W แสงขาว",cat:"โคมไฟ LED",baseUnit:"อัน",packUnit:"อัน",packQty:1.0,wPerBase:null,reorder:0,stock:4.0,note:"200 W 6,500K"},
+  {id:"zy21hp47",name:"EVE_LED FLOODLIGHT Oscar SolarCell 500W แสงขาว",cat:"โคมไฟ LED",baseUnit:"อัน",packUnit:"อัน",packQty:1.0,wPerBase:null,reorder:0,stock:4.0,note:"500 W 6,500K"},
+  {id:"25u18pd4",name:"EVE_LED SPORTLIGHT  50 W ",cat:"โคมไฟ LED",baseUnit:"อัน",packUnit:"อัน",packQty:1.0,wPerBase:null,reorder:0,stock:0,note:"50 W "},
+  {id:"tj93kw69",name:"EVE_โคมไฮเบย์ LED UFO EXTRA 100W DAYLIGHT",cat:"โคมไฟ",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:0,note:"100 W"},
+  {id:"xj78cr60",name:"Schneider_SHD_SELECTOR SWITCH 2 จังหวะ (XB7ND21)",cat:"ซีเลคเตอร์",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:3.0,note:""},
+  {id:"df68pq14",name:"Schneider_SHD_SELECTOR SWITCH 3 จังหวะ (XB7ND33)",cat:"ซีเลคเตอร์",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:5.0,note:""},
+  {id:"xl77cw30",name:"T&B_สวิตซ์ 2 Position (ST-251)",cat:"ซีเลคเตอร์",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:5.0,note:""},
+  {id:"tg16bi82",name:"T&B_สวิตซ์ 3 Position (ST-251)",cat:"ซีเลคเตอร์",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:5.0,note:""},
+  {id:"eo53im76",name:"ดอกสว่าน 9/64",cat:"ดอกสว่าน",baseUnit:"ดอก",packUnit:"ดอก",packQty:1,wPerBase:null,reorder:6.0,stock:0,note:""},
+  {id:"hw39hc41",name:"ดอกสว่าน เจาะเหล็ก 25/64\"",cat:"ดอกสว่าน",baseUnit:"ดอก",packUnit:"ดอก",packQty:1.0,wPerBase:null,reorder:1.0,stock:0,note:""},
+  {id:"oa19jy99",name:"ดอกสว่าน โรตารี่ 10 mm.",cat:"ดอกสว่าน",baseUnit:"ดอก",packUnit:"ดอก",packQty:1.0,wPerBase:null,reorder:1.0,stock:0,note:""},
+  {id:"bn79kb25",name:"Switch Bticino M9350S 16AX250 ดิมเมอร์ (แบบหมุน)",cat:"ดิมเมอร์",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:1.0,stock:1.0,note:""},
+  {id:"ln48ea99",name:"Seperator",cat:"ตัวแยก",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:2.0,stock:0,note:""},
+  {id:"tm66ax66",name:"ABCO_ตู้พลาสติกกันน้ำ 12x12\" สีขาว",cat:"ตู้ไฟ",baseUnit:"ม้วน",packUnit:"ตู้",packQty:100.0,wPerBase:null,reorder:0,stock:0,note:"12x12\""},
+  {id:"sw38by36",name:"KJL_KBSW 9002 #2 SIZE 350x520x170 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"350X520x170 mm"},
+  {id:"sm91te81",name:"SIM_ตู้ SC-01 SIZE 280x350x150 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"280x350x150 MM."},
+  {id:"yj57ed35",name:"SIM_ตู้ SC-02 SIZE 300x450x150 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"300x450x150 MM."},
+  {id:"ut63vk92",name:"SIM_ตู้ SC-03 SIZE 350x450x150 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"350x450x150 MM."},
+  {id:"yp48ge10",name:"SIM_ตู้ SC-04 SIZE 300x450x200 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"300x450x200 MM."},
+  {id:"wv74sq56",name:"SIM_ตู้ SC-05 SIZE 350x450x200 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"350x450x200 MM."},
+  {id:"bx49ar32",name:"SIM_ตู้ SC-06 SIZE 350x500x200 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"350x500x200 MM."},
+  {id:"rq12eb22",name:"SIM_ตู้ SC-07 SIZE 400x500x200 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"400x500x200 MM."},
+  {id:"pd36ri70",name:"SIM_ตู้ SC-08 SIZE 450x600x200 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"450x600x200 MM."},
+  {id:"tk46zy28",name:"SIM_ตู้ SC-09 SIZE 450x600x250 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"450x600x250 MM."},
+  {id:"pi70dz27",name:"SIM_ตู้ SC-10 SIZE 500x600x200 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"500x600x200 MM."},
+  {id:"yj59iy52",name:"SIM_ตู้ SC-11 SIZE 500x600x250 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"500x600x250 MM."},
+  {id:"ds73qq61",name:"SIM_ตู้ SC-12 SIZE 550x700x250 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"550x700x250 MM."},
+  {id:"hw90jl80",name:"SIM_ตู้ SC-13 SIZE 630x750x250 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"630x750x250 MM."},
+  {id:"ul27uo78",name:"SIM_ตู้ SC-14 SIZE 630x900x250 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"630x900x250 MM."},
+  {id:"tk64dt31",name:"SIM_ตู้ SC-15 SIZE 600x1100x250 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"600x1100x250 MM."},
+  {id:"yu99kl70",name:"SIM_ตู้ SC-16 SIZE 700x1100x250 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"700x1100x250 MM."},
+  {id:"ib22cv96",name:"SIM_ตู้ SC-17 SIZE 800x1200x250 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"800x1200x250 MM."},
+  {id:"qd86ew38",name:"SIM_ตู้ SC-18 SIZE 900x1200x250 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"900x1200x250 MM."},
+  {id:"mj56dz16",name:"SIM_ตู้ SC-19 SIZE 800x1200x300 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"800x1200x300 MM."},
+  {id:"fz37hl61",name:"SIM_ตู้ SC-20 SIZE 900x1200x300 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"900x1200x300 MM."},
+  {id:"eh74di10",name:"SIM_ตู้ SCSG-01 SIZE 280x350x150 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"280x350x150 MM."},
+  {id:"my64sw55",name:"SIM_ตู้ SCSG-02 SIZE 300x450x150 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"300x450x150 MM."},
+  {id:"aq46eh54",name:"SIM_ตู้ SCSG-03 SIZE 350x450x150 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"350x450x150 MM."},
+  {id:"gl37ky67",name:"SIM_ตู้ SCSG-04 SIZE 300x450x200 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"300x450x200 MM."},
+  {id:"nw37om82",name:"SIM_ตู้ SCSG-05 SIZE 350x450x200 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"350x450x200 MM."},
+  {id:"uw26qr14",name:"SIM_ตู้ SCSG-06 SIZE 350x500x200 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"350x500x200 MM."},
+  {id:"lx95xg66",name:"SIM_ตู้ SCSG-07 SIZE 400x500x200 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"400x500x200 MM."},
+  {id:"pz45sc62",name:"SIM_ตู้ SCSG-08 SIZE 450x600x200 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"450x600x200 MM."},
+  {id:"pg58da95",name:"SIM_ตู้ SCSG-09 SIZE 450x600x250 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"450x600x250 MM."},
+  {id:"ir90su28",name:"SIM_ตู้ SCSG-10 SIZE 500x600x200 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"500x600x200 MM."},
+  {id:"dt46wn89",name:"SIM_ตู้ SCSG-11 SIZE 500x600x250 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"500x600x250 MM."},
+  {id:"ko77oe10",name:"SIM_ตู้ SCSG-12 SIZE 550x700x250 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"550x700x250 MM."},
+  {id:"mx66sn88",name:"SIM_ตู้ SCSG-13 SIZE 630x750x250 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"630x750x250 MM."},
+  {id:"kb76og61",name:"SIM_ตู้ SCSG-14 SIZE 630x900x250 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"630x900x250 MM."},
+  {id:"df49aa11",name:"SIM_ตู้ SCSG-15 SIZE 600x1100x250 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"600x1100x250 MM."},
+  {id:"uy19qc68",name:"SIM_ตู้ SCSG-16 SIZE 700x1100x250 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"700x1100x250 MM."},
+  {id:"mv41wi63",name:"SIM_ตู้ SCSG-17 SIZE 800x1200x250 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"800x1200x250 MM."},
+  {id:"jr91fu14",name:"SIM_ตู้ SCSG-18 SIZE 900x1200x250 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"900x1200x250 MM."},
+  {id:"jt74uk79",name:"SIM_ตู้ SCSG-19 SIZE 800x1200x300 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"800x1200x300 MM."},
+  {id:"po94hb42",name:"SIM_ตู้ SCSG-20 SIZE 900x1200x300 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"900x1200x300 MM."},
+  {id:"bb74dc39",name:"SIM_ตู้ TSLW-01 #00 SIZE 200x300x150 MM. ",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"200x300x150 MM. "},
+  {id:"nq57kt21",name:"SIM_ตู้ TSLW-02 #0 SIZE 250x350x150 MM.",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"250x350x150 MM."},
+  {id:"hv27he13",name:"SIM_ตู้ TSLW-03 #1 SIZE 300x450x170 MM. ",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"300x450x170 MM. "},
+  {id:"nw45yk16",name:"SIM_ตู้ TSLW-04 #2 SIZE 350x520x170 MM. ",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"350x520x170 MM. "},
+  {id:"vi22fs11",name:"SIM_ตู้ TSLW-05 #3 SIZE 400x570x200 MM. ",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"400x570x200 MM. "},
+  {id:"wm19ed97",name:"SIM_ตู้ TSLW-06 #4 SIZE 440x610x230 MM. ",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"440x610x230 MM. "},
+  {id:"uu72pi35",name:"SIM_ตู้ TSLW-07 #5 SIZE 570x690x250 MM. ",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"570x690x250 MM. "},
+  {id:"ut33eb39",name:"SIM_ตู้ TSLW-08 #6 SIZE 600x760x250 MM. ",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"600x760x250 MM. "},
+  {id:"kk87wi81",name:"SIM_ตู้ TSLW-09 #7 SIZE 640x920x250 MM. ",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"640x920x250 MM. "},
+  {id:"fc13qj75",name:"SUPER_ตู้ TSLC-01 #00 SIZE 200x300x150 MM. ",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"200x300x150 MM. "},
+  {id:"nu24gf56",name:"SUPER_ตู้ TSLC-02 #0 SIZE 200x300x150 MM. ",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"200x300x150 MM. "},
+  {id:"os83ec93",name:"SUPER_ตู้ TSLC-03 #1 SIZE 300x450x170 MM. ",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"300x450x170 MM. "},
+  {id:"hi44sk67",name:"SUPER_ตู้ TSLC-04 #2 SIZE 350x520x170 MM. ",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"350x520x170 MM. "},
+  {id:"gj19ul25",name:"SUPER_ตู้ TSLC-05 #3 SIZE 400x570x200 MM. ",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"400x570x200 MM. "},
+  {id:"eo62uw44",name:"SUPER_ตู้ TSLC-06 #4 SIZE 440x610x230 MM. ",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"440x610x230 MM. "},
+  {id:"oe28lr16",name:"SUPER_ตู้ TSLC-07 #5 SIZE 570x690x250 MM. ",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"570x690x250 MM. "},
+  {id:"ch63ub90",name:"SUPER_ตู้ TSLC-08 #6 SIZE 600x760x250 MM. ",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"600x760x250 MM. "},
+  {id:"gw93zf72",name:"SUPER_ตู้ TSLC-09 #7 SIZE 640x920x250 MM. ",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:"640x920x250 MM. "},
+  {id:"um61me80",name:"Zeberg_ZEBERG_เต้ารับ 2 รู",cat:"เต้ารับ",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:9.0,note:""},
+  {id:"ix84lh82",name:"QUBIX_POWER PLUG เต้ารับ 32A 3P+E AJ-124L",cat:"เต้ารับ เต้าเสียบ",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"ty30cp48",name:"QUBIX_POWER PLUG เต้าเสียบ 32A 3P+E AJ-024L",cat:"เต้ารับ เต้าเสียบ",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"wc79gd17",name:"BEWON_เต้าเสียบ",cat:"เต้าเสียบ",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:1.0,note:""},
+  {id:"se23vp37",name:"ถุงมือ ผ้า",cat:"ถุงมือ",baseUnit:"คู่",packUnit:"คู่",packQty:1.0,wPerBase:null,reorder:20.0,stock:0,note:""},
+  {id:"oy88fc73",name:"ท่อโค้ง 90 องศา PVC สีเหลือง 1 1/2\"",cat:"ท่อโค้ง PVC",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:0,note:"1 1/2\""},
+  {id:"yt76wn52",name:"ข้อต่อ คอนแน็กเตอร์ สีขาว 20 mm",cat:"ท่อ PVC",baseUnit:"แพ็ก",packUnit:"อัน",packQty:100.0,wPerBase:null,reorder:1.0,stock:0,note:""},
+  {id:"fy20an64",name:"ท่ออ่อน PVC สีขาว 20 mm",cat:"ท่อ PVC",baseUnit:"เส้น",packUnit:"เมตร",packQty:4.0,wPerBase:null,reorder:20.0,stock:0,note:""},
+  {id:"cx17lo41",name:"ท่อ PVC สีขาว 20 mm",cat:"ท่อ PVC",baseUnit:"เส้น",packUnit:"เส้น",packQty:1.0,wPerBase:null,reorder:20.0,stock:0,note:""},
+  {id:"1pa39lk9",name:"3M_เทปกาว2หน้า (ใหญ่)",cat:"เทปกาว",baseUnit:"อัน",packUnit:"อัน",packQty:1.0,wPerBase:null,reorder:0,stock:2.0,note:""},
+  {id:"ht92cv33",name:"3M_เทปพันสายไฟ(แบบละลาย) เล็ก",cat:"เทปพันสายไฟ",baseUnit:"กล่อง",packUnit:"ม้วน",packQty:1.0,wPerBase:null,reorder:5.0,stock:10.0,note:""},
+  {id:"56pa67kd",name:"3M_เทปพันสายไฟ(แบบละลาย) ใหญ่",cat:"เทปพันสายไฟ",baseUnit:"กล่อง",packUnit:"ม้วน",packQty:1.0,wPerBase:null,reorder:5.0,stock:10.0,note:""},
+  {id:"lf72vm57",name:"3M_เทปพันสายไฟ ม้วนเล็ก (สีดำ)",cat:"เทปพันสายไฟ",baseUnit:"กล่อง",packUnit:"ม้วน",packQty:10.0,wPerBase:null,reorder:27.0,stock:20.0,note:""},
+  {id:"dee4ddc8",name:"3M_เทปพันสายไฟ ม้วนเล็ก (สีเหลือง)",cat:"เทปพันสายไฟ",baseUnit:"ม้วน",packUnit:"ม้วน",packQty:1.0,wPerBase:null,reorder:0,stock:2.0,note:""},
+  {id:"532004f8",name:"3M_เทปพันสายไฟ ม้วนเล็ก (สีแดง)",cat:"เทปพันสายไฟ",baseUnit:"ม้วน",packUnit:"ม้วน",packQty:1.0,wPerBase:null,reorder:0,stock:2.0,note:""},
+  {id:"d976a549",name:"3M_เทปพันสายไฟ ม้วนเล็ก (สีน้ำเงิน)",cat:"เทปพันสายไฟ",baseUnit:"ม้วน",packUnit:"ม้วน",packQty:1.0,wPerBase:null,reorder:0,stock:2.0,note:""},
+  {id:"wv86dy58",name:"YAZAKI_เทปพันสายไฟ (สีดำ)",cat:"เทปพันสายไฟ",baseUnit:"ม้วน",packUnit:"โรล",packQty:10.0,wPerBase:null,reorder:0,stock:18.0,note:""},
+  {id:"ot88md74",name:"YAZAKI_เทปพันสายไฟ (สีเทา)",cat:"เทปพันสายไฟ",baseUnit:"ม้วน",packUnit:"โรล",packQty:10.0,wPerBase:null,reorder:0,stock:10.0,note:""},
+  {id:"ie30kn23",name:"YAZAKI_เทปพันสายไฟ (สีน้ำตาล)",cat:"เทปพันสายไฟ",baseUnit:"ม้วน",packUnit:"โรล",packQty:10.0,wPerBase:null,reorder:0,stock:9.0,note:""},
+  {id:"c4a56d53",name:"เทอร์มินอล Terminal  TR-10",cat:"เทอร์มินอล Terminal ตัวเชื่อมต่อ",baseUnit:"อัน",packUnit:"กล่อง",packQty:60.0,wPerBase:null,reorder:50.0,stock:46.0,note:"TR10"},
+  {id:"22va65a7",name:"เทอร์มินอล Terminal  TR-20",cat:"เทอร์มินอล Terminal ตัวเชื่อมต่อ",baseUnit:"อัน",packUnit:"กล่อง",packQty:60.0,wPerBase:null,reorder:0,stock:60.0,note:"TR20"},
+  {id:"ms35id91",name:"เทอร์มินอล Terminal  TR-30",cat:"เทอร์มินอล Terminal ตัวเชื่อมต่อ",baseUnit:"อัน",packUnit:"กล่อง",packQty:30.0,wPerBase:null,reorder:0,stock:34.0,note:"TR30"},
+  {id:"as22xc95",name:"ฝาปิดเทอร์มินอล Terminal Cover TRA-1",cat:"เทอร์มินอล Terminal Cover Seperator",baseUnit:"อัน",packUnit:"กล่อง",packQty:10.0,wPerBase:null,reorder:9.0,stock:8.0,note:"TRA-1"},
+  {id:"5cc1a34e",name:"ฝาปิดเทอร์มินอล Terminal Cover TRA-2",cat:"เทอร์มินอล Terminal Cover Seperator",baseUnit:"อัน",packUnit:"กล่อง",packQty:10.0,wPerBase:null,reorder:0,stock:10.0,note:"TRA-2"},
+  {id:"n5d33a78",name:"ฝาปิดเทอร์มินอล Terminal Cover TRA-3",cat:"เทอร์มินอล Terminal Cover Seperator",baseUnit:"อัน",packUnit:"กล่อง",packQty:10.0,wPerBase:null,reorder:0,stock:10.0,note:"TRA-3"},
+  {id:"a47d6b56",name:"ฝาปิดเทอร์มินอล Terminal Cover TBR1-3E (สีดำ)",cat:"เทอร์มินอล Terminal Cover Seperator",baseUnit:"อัน",packUnit:"กล่อง",packQty:10.0,wPerBase:null,reorder:0,stock:3.0,note:"TBR1-3E"},
+  {id:"wh36ob12",name:"แท่งกราวด์ร็อด 100 CM",cat:"แท่งกราวด์",baseUnit:"แท่ง",packUnit:"แท่ง",packQty:1,wPerBase:null,reorder:0,stock:0,note:"100CM"},
+  {id:"lz62ft71",name:"Chang_CHANG_บล็อกลอย BOX (2X4\") GT-01",cat:"บล็อกลอย BOX",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:6.0,stock:0,note:"2x4 \""},
+  {id:"ld32hn51",name:"RECKON_บล็อกลอย BOX (2X4\")",cat:"บล็อกลอย BOX",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:0,note:"2x4 \""},
+  {id:"as13ti29",name:"RECKON_บล็อกลอย BOX (4X4\")",cat:"บล็อกลอย BOX",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:0,note:"4x4 \""},
+  {id:"ap55po12",name:"TTM_กล่องพลาสติกกันน้ำ กล่องพักสายไฟ 4x4\"",cat:"บล็อกลอย BOX",baseUnit:"อัน",packUnit:"อัน",packQty:1.0,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"3p5g1o56",name:"TTM_กล่องพลาสติกกันน้ำ กล่องพักสายไฟ 4x6\"",cat:"บล็อกลอย BOX",baseUnit:"อัน",packUnit:"อัน",packQty:1.0,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"fk67yf26",name:"ใบขัด 4\"",cat:"ใบขัด",baseUnit:"ใบ",packUnit:"ใบ",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"rb89mc34",name:"Bosch_BOSCH_ใบเลื่อยจิ๊กซอ",cat:"ใบเลื่อย",baseUnit:"ใบ",packUnit:"ใบ",packQty:1,wPerBase:null,reorder:2.0,stock:0,note:"4 \""},
+  {id:"zd91wo18",name:"ปลอกคลุมสาย (ดำ)",cat:"ปลอกหุ้มหางปลา",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:30.0,stock:0,note:""},
+  {id:"cj44xr95",name:"ปลอกคลุมสาย (เทา)",cat:"ปลอกหุ้มหางปลา",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:25.0,stock:0,note:""},
+  {id:"xv54gi33",name:"ปลอกคลุมสาย (น้ำตาล)",cat:"ปลอกหุ้มหางปลา",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:24.0,stock:0,note:""},
+  {id:"yu78vr74",name:"ปลอกคลุมสาย (เหลือง)",cat:"ปลอกหุ้มหางปลา",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:100.0,stock:0,note:""},
+  {id:"92d68709",name:"ปลอกหุ้มหางปลา #16 สีฟ้า",cat:"ปลอกหุ้มหางปลา",baseUnit:"อัน",packUnit:"อัน",packQty:1.0,wPerBase:null,reorder:0,stock:1.0,note:""},
+  {id:"wm39oj98",name:"ปลอกหุ้มหางปลา #16 สีดำ",cat:"ปลอกหุ้มหางปลา",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:0,note:"#16"},
+  {id:"pu81ez15",name:"ปลอกหุ้มหางปลา #16 สีเทา",cat:"ปลอกหุ้มหางปลา",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:0,note:"#16"},
+  {id:"zv50qx58",name:"ปลอกหุ้มหางปลา #16 สีน้ำตาล",cat:"ปลอกหุ้มหางปลา",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:0,note:"#16"},
+  {id:"no60at19",name:"ปลอกหุ้มหางปลา #35 สีดำ",cat:"ปลอกหุ้มหางปลา",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:0,note:"#35"},
+  {id:"bp32tn98",name:"ปลอกหุ้มหางปลา #35 สีเทา",cat:"ปลอกหุ้มหางปลา",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:0,note:"#35"},
+  {id:"sr98di54",name:"ปลอกหุ้มหางปลา #35 สีน้ำตาล",cat:"ปลอกหุ้มหางปลา",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:0,note:"#35"},
+  {id:"cm52jq98",name:"Panasonic_PANA_ปลั๊กกราวด์คู่",cat:"ปลั๊ก",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:12.0,note:""},
+  {id:"gn51w45y",name:"Panasonic_PANA_ปลั๊กกราวด์คู่ + หน้ากาก 2 ช่อง",cat:"ปลั๊ก",baseUnit:"ชุด",packUnit:"ชุด",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"gn55wh59",name:"Panasonic_PANA_ปลั๊กกราวด์คู่ + หน้ากาก 3 ช่อง",cat:"ปลั๊ก",baseUnit:"ชุด",packUnit:"ชุด",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"qn16ds21",name:"SOKAWA_ปลั๊กยางตัวผู้ 2 ขา กลม S308 Model KG05 16A250V",cat:"ปลั๊กยาง",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:26.0,note:""},
+  {id:"c6927c69",name:"SOKAWA_ปลั๊กยางตัวผู้ 3 ขา กลม S312 Model KR01 16A250V",cat:"ปลั๊กยาง",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:24.0,note:""},
+  {id:"by98rt95",name:"ปลั๊กยางตัวผู้ 2 ขา ขาแบน",cat:"ปลั๊กยาง",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:10.0,note:""},
+  {id:"nx84jq94",name:"ป้าย Name Plate ( MAN OFF AUTO )",cat:"ป้าย name plate",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:10.0,stock:0,note:""},
+  {id:"xc17tx30",name:"ป้าย Name Plate ( OVERLOAD )",cat:"ป้าย name plate",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:20.0,stock:0,note:""},
+  {id:"uk56ez17",name:"ป้าย Name Plate ( R )",cat:"ป้าย name plate",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:20.0,stock:0,note:""},
+  {id:"af17qv33",name:"ป้าย Name Plate ( RUN )",cat:"ป้าย name plate",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:20.0,stock:0,note:""},
+  {id:"up80py31",name:"ป้าย Name Plate ( S )",cat:"ป้าย name plate",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:20.0,stock:0,note:""},
+  {id:"kz77ll13",name:"ป้าย Name Plate ( START )",cat:"ป้าย name plate",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:20.0,stock:0,note:""},
+  {id:"kk25hz51",name:"ป้าย Name Plate ( STOP )",cat:"ป้าย name plate",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:20.0,stock:0,note:""},
+  {id:"ii49yb10",name:"ป้าย Name Plate ( T )",cat:"ป้าย name plate",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:20.0,stock:0,note:""},
+  {id:"tl39tb81",name:"Bandex_แป้นกาว ตีนตุ๊กแกขนาดเล็ก TM2121-4",cat:"แป้นกาว",baseUnit:"ถุง",packUnit:"ถุง",packQty:1,wPerBase:null,reorder:0,stock:1.0,note:""},
+  {id:"ek68ye81",name:"Shinohawa_แป้นกาว ตีนตุ๊กแกขนาดใหญ่ HA-102",cat:"แป้นกาว",baseUnit:"ถุง",packUnit:"ถุง",packQty:1,wPerBase:null,reorder:0,stock:1.0,note:""},
+  {id:"jc24ew98",name:"Panasonic_PANA_หน้ากาก 1 ช่อง",cat:"ฝาครอบพลาสติก",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:10.0,note:""},
+  {id:"hd37qv95",name:"Panasonic_PANA_หน้ากาก 2 ช่อง",cat:"ฝาครอบพลาสติก",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:11.0,note:""},
+  {id:"bh37rc26",name:"Panasonic_PANA_หน้ากาก 3 ช่อง",cat:"ฝาครอบพลาสติก",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:13.0,note:""},
+  {id:"xi60wg35",name:"พุกพลาสติก #7 Plastic Fixer 7mm 17/64\" #7#8",cat:"พุก พลาสติก",baseUnit:"อัน",packUnit:"ถุง",packQty:100.0,wPerBase:null,reorder:1.0,stock:0,note:"1กล่อง = 100"},
+  {id:"na59kw69",name:"พุกเหล็ก 3/8\"",cat:"พุก เหล็ก",baseUnit:"ตัว",packUnit:"ตัว",packQty:1.0,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"tm54ba16",name:"พุกเหล็ก 5/16\"",cat:"พุก เหล็ก",baseUnit:"ตัว",packUnit:"ตัว",packQty:1.0,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"sb21uh95",name:"HRC FUSE LINK 125A 500V NH00",cat:"ฟิวส์ Fuse",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:"125 A 500V"},
+  {id:"ui82wt88",name:"OSUKA_ไฟฉายไร้สาย OCL303-D1 ครบชุด",cat:"ไฟฉาย",baseUnit:"ชุด",packUnit:"ชุด",packQty:1,wPerBase:null,reorder:2.0,stock:2.0,note:""},
+  {id:"vt30xs78",name:"SUNNY_ไฟฉุกเฉินพร้อมรีโมต LED2x9W, 6000Mah, 3Hrs, SG209CD4",cat:"ไฟฉุกเฉิน",baseUnit:"ชุด",packUnit:"ชุด",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"ue34ce29",name:"SUNNY_ไฟฉุกเฉิน LED2x9W, 6000Mah, 3Hrs, SG209CD3",cat:"ไฟฉุกเฉิน",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"pv15yp37",name:"Philips_PHILIPS_หลอดยาว1200mm  Double Ended LEDTube 18W",cat:"ไฟ LED  1200mm DoubleSide Input",baseUnit:"หลอด",packUnit:"หลอด",packQty:1,wPerBase:null,reorder:6.0,stock:6.0,note:"18 W"},
+  {id:"ue70se61",name:"Philips_PHILIPS_หลอดกลม BULB LED E27 12W",cat:"ไฟ LED  ขั้ว E27",baseUnit:"หลอด",packUnit:"หลอด",packQty:1,wPerBase:null,reorder:0,stock:0,note:"12 W"},
+  {id:"ko21dd88",name:"Philips_PHILIPS_หลอดกลม BULB  LED E27 9W",cat:"ไฟ LED  ขั้ว E27",baseUnit:"หลอด",packUnit:"หลอด",packQty:1,wPerBase:null,reorder:11.0,stock:10.0,note:"9 W"},
+  {id:"gp71em20",name:"ไฟสปอร์ตไลท์โซลาร์เซลล์ 500W MLC1-500-01",cat:"ไฟ LED โซล่าเซลล์",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"id13ai82",name:"หลอด LED โซลาร์เซลล์ 180W TSM-618 แสงขาว",cat:"ไฟ LED โซล่าเซลล์",baseUnit:"แพ็ก",packUnit:"อัน",packQty:10.0,wPerBase:null,reorder:0,stock:0,note:"180W"},
+  {id:"oq64zl70",name:"ชุดรางไฟสำเร็จรูป LED Philipss 18W 1200mm",cat:"ไฟ LED  สำเร็จรูป",baseUnit:"ชุด",packUnit:"ชุด",packQty:1,wPerBase:null,reorder:6.0,stock:6.0,note:""},
+  {id:"uz79qa91",name:"รางรีเลย์",cat:"รางปีกนก DIN Rail",baseUnit:"เส้น",packUnit:"เส้น",packQty:1,wPerBase:null,reorder:0,stock:9.0,note:""},
+  {id:"aa97d8db",name:"รางเทอร์มินอล",cat:"รางปีกนก DIN Rail",baseUnit:"เส้น",packUnit:"เส้น",packQty:1,wPerBase:null,reorder:0,stock:10.0,note:""},
+  {id:"la43yq25",name:"KJL_รางไวร์เวย์ 2x3x8 หนา 0.8MM พ่นสีมาตรฐาน",cat:"ราง สายไฟ",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:0,note:"2x3x8 2X3นิ้ว 8ฟุต  0.8mm"},
+  {id:"iq45qd92",name:"PRI_รางวายดักส์ 20x20",cat:"ราง สายไฟ",baseUnit:"เส้น",packUnit:"เส้น",packQty:1,wPerBase:null,reorder:5.0,stock:0,note:"20X20 Cm"},
+  {id:"gd35wq31",name:"PRI_รางวายดักส์ 30x30",cat:"ราง สายไฟ",baseUnit:"เส้น",packUnit:"เส้น",packQty:1,wPerBase:null,reorder:5.0,stock:0,note:"30X30 Cm"},
+  {id:"bx73ca94",name:"PRI_รางวายดักส์ 30x40",cat:"ราง สายไฟ",baseUnit:"เส้น",packUnit:"เส้น",packQty:1,wPerBase:null,reorder:4.0,stock:0,note:"30X40 Cm"},
+  {id:"pj40bx48",name:"PRI_รางวายดักส์ 40x40",cat:"ราง สายไฟ",baseUnit:"เส้น",packUnit:"เส้น",packQty:1,wPerBase:null,reorder:4.0,stock:0,note:"40X40 Cm"},
+  {id:"he82eu45",name:"รางเดินสายไฟ พลาสติก สีขาว PVC  MT102C",cat:"ราง สายไฟ",baseUnit:"เส้น",packUnit:"เส้น",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"fs38ix38",name:"TeleCrane_WIRELESS REMOTE รีโมต F21-2S 12-24VDC",cat:"รีโมท Remote Wireless",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"ro23ov19",name:"วอลุ่ม LA42DWQ-22 10K",cat:"วอลุ่ม Volume",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"rn32hb10",name:"สต๊อปเปอร์ STOPPER TR",cat:"สต๊อปเปอร์ STOPPER",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:10.0,stock:0,note:""},
+  {id:"f5532ea5",name:"สต๊อปเปอร์ STOPPER รางรีเลย์ DIN",cat:"สต๊อปเปอร์ STOPPER",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:20.0,note:""},
+  {id:"ws20fo57",name:"สลิปทองแดง #10",cat:"สลิป",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:10.0,note:"#10"},
+  {id:"rm39vy27",name:"สลิปทองแดง #16",cat:"สลิป",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:10.0,note:"#16"},
+  {id:"hl16fs96",name:"สลิปทองแดง #25",cat:"สลิป",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:7.0,note:"#25"},
+  {id:"lu56cr88",name:"สลิปทองแดง #35",cat:"สลิป",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:10.0,note:"#25"},
+  {id:"iy30ay36",name:"สลิปทองแดง #50",cat:"สลิป",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:10.0,note:"#50"},
+  {id:"53cu99do",name:"สลิปทองแดง #70",cat:"สลิป",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:10.0,note:"#50"},
+  {id:"vd52ow79",name:"สลิปทองแดง #95",cat:"สลิป",baseUnit:"ตัว",packUnit:"ตัว",packQty:1.0,wPerBase:null,reorder:0,stock:0,note:"#95"},
+  {id:"wq17zh91",name:"สลิปทองแดง #120",cat:"สลิป",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:0,note:"#120"},
+  {id:"yu14zk59",name:"สลิป อลูมิเนียม #50",cat:"สลิป",baseUnit:"อัน",packUnit:"อัน",packQty:1.0,wPerBase:null,reorder:0,stock:1.0,note:""},
+  {id:"bh18mn13",name:"Switch Bticino M9001 16AX250V",cat:"สวิตซ์ ",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:3.0,stock:0,note:""},
+  {id:"lr35rz20",name:"BCC_CV 0.6/1kV #1x10 SQ.MM",cat:"สายไฟ",baseUnit:"ม้วน",packUnit:"เมตร",packQty:100.0,wPerBase:null,reorder:0,stock:0,note:"1x10"},
+  {id:"to37ls76",name:"BCC_CV #1Cx16 SQ.MM",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"เมตร",packQty:1,wPerBase:null,reorder:0,stock:0,note:"1X16"},
+  {id:"rj99rq28",name:"BCC_CV #1Cx35 SQ.MM",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"เมตร",packQty:1,wPerBase:null,reorder:0,stock:0,note:"1x35"},
+  {id:"r19ar4q8",name:"BCC_CV #2Cx4 SQ.MM",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"เมตร",packQty:1,wPerBase:null,reorder:0,stock:0,note:"2x4"},
+  {id:"mq70ik40",name:"BCC_FR-CV #1x35 SQ.MM",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"เมตร",packQty:1,wPerBase:null,reorder:0,stock:0,note:"1x35"},
+  {id:"wt12bk42",name:"BCC_IEC53(VCT) #2x1.5 SQ.MM",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"ม้วน",packQty:1,wPerBase:null,reorder:1.0,stock:1.0,note:"2x1.5"},
+  {id:"vu89qb48",name:"BCC_IEC53(VCT) #2x2.5 SQ.MM",cat:"สายไฟ",baseUnit:"ม้วน",packUnit:"ม้วน",packQty:1,wPerBase:null,reorder:1.0,stock:1.0,note:"2x2.5"},
+  {id:"yc48eg39",name:"BCC_IEC53(VCT) #3x1.5 SQ.MM",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"ม้วน",packQty:1,wPerBase:null,reorder:1.0,stock:1.0,note:"3x1.5"},
+  {id:"zn96ru24",name:"BCC_IEC53(VCT) #3x2.5 SQ.MM",cat:"สายไฟ",baseUnit:"ม้วน",packUnit:"ม้วน",packQty:1,wPerBase:null,reorder:1.0,stock:1.0,note:"3x2.5"},
+  {id:"oa56tj75",name:"BCC_IEC53(VCT) #4x2.5 SQ.MM",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"ม้วน",packQty:1,wPerBase:null,reorder:1.0,stock:1.0,note:"4x2.5"},
+  {id:"ry35kb87",name:"BCC_NYY #4x4 SQ.MM",cat:"สายไฟ",baseUnit:"ม้วน",packUnit:"ม้วน",packQty:1,wPerBase:null,reorder:0,stock:0,note:"4x4"},
+  {id:"ko85xs96",name:"BCC_THW #10 SQ.MM",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"เมตร",packQty:1,wPerBase:null,reorder:0,stock:0,note:"10"},
+  {id:"ko85xs9s",name:"BCC_THW #10 SQ.MM",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"ม้วน",packQty:100.0,wPerBase:null,reorder:0,stock:0,note:"10"},
+  {id:"fo81wl43",name:"BCC_THW #1.5 SQ.MM สีฟ้า",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"เมตร",packQty:1,wPerBase:null,reorder:0,stock:0,note:"1.5"},
+  {id:"7o81jl53",name:"BCC_THW #1.5 SQ.MM สีฟ้า",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"ม้วน",packQty:100.0,wPerBase:1.9,reorder:2.0,stock:2.0,note:"1.5"},
+  {id:"wo24yc31",name:"BCC_THW #1.5 SQ.MM สีดำ",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"ม้วน",packQty:100.0,wPerBase:1.9,reorder:2.0,stock:2.0,note:"1.5"},
+  {id:"mo15jo73",name:"BCC_THW #1.5 SQ.MM สีเทา",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"ม้วน",packQty:100.0,wPerBase:1.9,reorder:1.0,stock:1.0,note:"1.5"},
+  {id:"ab23bu13",name:"BCC_THW #1.5 SQ.MM สีน้ำตาล",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"ม้วน",packQty:100.0,wPerBase:1.9,reorder:1.0,stock:1.0,note:"1.5"},
+  {id:"ot20pz37",name:"BCC_THW #16 SQ.MM.",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"เมตร",packQty:1.0,wPerBase:null,reorder:0,stock:1.0,note:""},
+  {id:"rk25gk40",name:"BCC_THW #2.5 SQ.MM สีฟ้า",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"เมตร",packQty:1.0,wPerBase:null,reorder:0,stock:0,note:"2.5"},
+  {id:"r725g4k0",name:"BCC_THW #2.5 SQ.MM สีฟ้า",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"ม้วน",packQty:100.0,wPerBase:null,reorder:0,stock:0,note:"2.5"},
+  {id:"eh59ej98",name:"BCC_THW #2.5 SQ.MM สีดำ",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"ม้วน",packQty:100.0,wPerBase:3.0,reorder:1.0,stock:1.0,note:"2.5"},
+  {id:"gx35mt74",name:"BCC_THW #2.5 SQ.MM สีเทา",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"ม้วน",packQty:100.0,wPerBase:3.0,reorder:1.0,stock:1.0,note:"2.5"},
+  {id:"yt58hn14",name:"BCC_THW #2.5 SQ.MM สีน้ำตาล",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"ม้วน",packQty:100.0,wPerBase:3.0,reorder:2.0,stock:2.0,note:"2.5"},
+  {id:"ob87zb72",name:"BCC_THW #2.5 SQ.MM สีฟ้า",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"ม้วน",packQty:100.0,wPerBase:3.0,reorder:3.0,stock:3.0,note:"2.5"},
+  {id:"44sv5f78",name:"BCC_THW #25 SQ.MM",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"เมตร",packQty:1,wPerBase:null,reorder:0,stock:0,note:"4"},
+  {id:"qr50dg44",name:"BCC_THW #4 SQ.MM",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"เมตร",packQty:1,wPerBase:null,reorder:0,stock:0,note:"4"},
+  {id:"bi63sl77",name:"BCC_THW #4 SQ.MM สีดำ",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"ม้วน",packQty:100.0,wPerBase:4.4,reorder:1.0,stock:1.0,note:"4"},
+  {id:"gw89fv70",name:"BCC_THW #4 SQ.MM สีเทา",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"ม้วน",packQty:100.0,wPerBase:4.4,reorder:1.0,stock:1.0,note:"4"},
+  {id:"yr59qj52",name:"BCC_THW #4 SQ.MM สีน้ำตาล",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"ม้วน",packQty:100.0,wPerBase:4.4,reorder:1.0,stock:1.0,note:"4"},
+  {id:"ta46wg72",name:"BCC_THW #4 SQ.MM สีฟ้า",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"ม้วน",packQty:100.0,wPerBase:4.4,reorder:2.0,stock:2.0,note:"4"},
+  {id:"vu35oz18",name:"BCC_THW #6 SQ.MM",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"เมตร",packQty:1,wPerBase:null,reorder:0,stock:0,note:"6"},
+  {id:"ej42cu80",name:"BCC_VCT #2x1.5 SQ.MM",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"เมตร",packQty:1,wPerBase:null,reorder:0,stock:0,note:"2x1.5"},
+  {id:"vs28dz50",name:"BCC_VCT #3x1.5 SQ.MM",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"เมตร",packQty:1,wPerBase:null,reorder:0,stock:0,note:"3x1.5"},
+  {id:"ce82dl96",name:"BCC_VCT #4x6 SQ.MM",cat:"สายไฟ",baseUnit:"ม้วน",packUnit:"ม้วน",packQty:1,wPerBase:null,reorder:0,stock:0,note:"4x6"},
+  {id:"gn85gg77",name:"NATION_สาย IEC02 VSF #1x1.5 SQ.MM สีดำ",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"ม้วน",packQty:100.0,wPerBase:2.1,reorder:1.0,stock:1.0,note:"1x1.5"},
+  {id:"jv15qg32",name:"NATION_สาย IEC02 VSF #1x1.5 SQ.MM สีเทา",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"ม้วน",packQty:100.0,wPerBase:2.2,reorder:2.0,stock:2.0,note:"1x1.5"},
+  {id:"qq14tw17",name:"NATION_สาย IEC02 VSF #1x1.5 SQ.MM สีน้ำตาล",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"ม้วน",packQty:100.0,wPerBase:2.1,reorder:1.0,stock:1.0,note:"1x1.5"},
+  {id:"ao22ug45",name:"NATION_สาย IEC02 VSF #1x1.5 SQ.MM สีฟ้า",cat:"สายไฟ",baseUnit:"ม้วน",packUnit:"ม้วน",packQty:1,wPerBase:null,reorder:0,stock:0,note:"1x1.5"},
+  {id:"re94mf62",name:"NATION_สาย IEC02 VSF #1x1.5 SQ.MM สีเหลือง",cat:"สายไฟ",baseUnit:"ม้วน",packUnit:"ม้วน",packQty:1,wPerBase:null,reorder:0,stock:0,note:"1x1.5"},
+  {id:"yv85rp43",name:"NATION_สาย IEC06 VSF #1x1 SQ.MM สีดำ",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"ม้วน",packQty:100.0,wPerBase:1.5,reorder:2.0,stock:2.0,note:"1x1"},
+  {id:"hr73pb48",name:"NATION_สาย IEC06 VSF #1x1 SQ.MM สีฟ้า",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"ม้วน",packQty:100.0,wPerBase:1.5,reorder:2.0,stock:2.0,note:"1x1"},
+  {id:"qp50il30",name:"NATION_สาย IEC06 VSF #1x1 SQ.MM สีเหลือง",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"ม้วน",packQty:100.0,wPerBase:1.5,reorder:2.0,stock:2.0,note:""},
+  {id:"yt59sp73",name:"Pten (PT)_P-TEN_เคเบิ้ลไทร์ PT-100MN (100X2.5mm.) (4\") สีขาว",cat:"สายรัด เคเบิ้ลไทร์ Cable Ties",baseUnit:"แพ็ก",packUnit:"แพ็ก",packQty:1,wPerBase:null,reorder:0,stock:4.0,note:"100X2.5 mm (4\")"},
+  {id:"xn57up58",name:"Pten (PT)_P-TEN_เคเบิ้ลไทร์ PT-100MN (100X2.5mm.) (4\") สีดำ",cat:"สายรัด เคเบิ้ลไทร์ Cable Ties",baseUnit:"แพ็ก",packUnit:"แพ็ก",packQty:1,wPerBase:null,reorder:0,stock:5.0,note:"100X2.5 mm (4\")"},
+  {id:"yj67ue62",name:"Pten (PT)_P-TEN_เคเบิ้ลไทร์ PT-150 IN (150X3.6mm.) (6\") สีขาว",cat:"สายรัด เคเบิ้ลไทร์ Cable Ties",baseUnit:"แพ็ก",packUnit:"แพ็ก",packQty:1,wPerBase:null,reorder:0,stock:4.0,note:"150X3.6 mm (6\")"},
+  {id:"lf79yy91",name:"Pten (PT)_P-TEN_เคเบิ้ลไทร์ PT-150 IN (150X3.6mm.) (6\") สีดำ",cat:"สายรัด เคเบิ้ลไทร์ Cable Ties",baseUnit:"แพ็ก",packUnit:"แพ็ก",packQty:1,wPerBase:null,reorder:0,stock:0,note:"150X3.6 mm (6\")"},
+  {id:"xd98cr59",name:"Pten (PT)_P-TEN_เคเบิ้ลไทร์ PT-250 STN (250X3.6 mm.) (10\") สีขาว",cat:"สายรัด เคเบิ้ลไทร์ Cable Ties",baseUnit:"แพ็ก",packUnit:"แพ็ก",packQty:1,wPerBase:null,reorder:0,stock:3.0,note:"250X4.8 mm (10\")"},
+  {id:"cs49ec20",name:"Pten (PT)_P-TEN_เคเบิ้ลไทร์ PT-250 STN (250X3.6 mm.) (10\") สีดำ",cat:"สายรัด เคเบิ้ลไทร์ Cable Ties",baseUnit:"แพ็ก",packUnit:"แพ็ก",packQty:1,wPerBase:null,reorder:0,stock:0,note:"250X4.8 mm (10\")"},
+  {id:"hk12fv90",name:"สาย LAN CAT6 10M พร้อมย้ำหัว",cat:"สายLan",baseUnit:"เมตร",packUnit:"เมตร",packQty:1.0,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"yt78ga46",name:"บ.แมเนจ อาร์ท จำกัด_สีสเปรย์ Spray Color Special สีพิเศษ RAL7032(130090)",cat:"สีกระป๋อง สีสเปรย์ Spray Color",baseUnit:"กระป๋อง",packUnit:"กระป๋อง",packQty:1.0,wPerBase:null,reorder:0,stock:3.0,note:""},
+  {id:"jw38we90",name:"ATM_สีสเปรย์ Spray Color สีฟ้า A213",cat:"สีกระป๋อง สีสเปรย์ Spray Color",baseUnit:"กระป๋อง",packUnit:"กระป๋อง",packQty:1.0,wPerBase:null,reorder:2.0,stock:2.0,note:""},
+  {id:"qg41my44",name:"ATM_สีสเปรย์ Spray Color Black สีดำ A210",cat:"สีกระป๋อง สีสเปรย์ Spray Color",baseUnit:"กระป๋อง",packUnit:"กระป๋อง",packQty:1.0,wPerBase:null,reorder:2.0,stock:2.0,note:""},
+  {id:"yv25yb45",name:"ATM_สีสเปรย์ Spray Color Green สีเขียว A214",cat:"สีกระป๋อง สีสเปรย์ Spray Color",baseUnit:"กระป๋อง",packUnit:"กระป๋อง",packQty:1.0,wPerBase:null,reorder:2.0,stock:2.0,note:""},
+  {id:"nq70sk54",name:"ATM_สีสเปรย์ Spray Color Grey สีเทา A215",cat:"สีกระป๋อง สีสเปรย์ Spray Color",baseUnit:"กระป๋อง",packUnit:"กระป๋อง",packQty:1.0,wPerBase:null,reorder:3.0,stock:3.0,note:""},
+  {id:"ey39fm29",name:"ATM_สีสเปรย์ Spray Color Red สีแดง A211",cat:"สีกระป๋อง สีสเปรย์ Spray Color",baseUnit:"กระป๋อง",packUnit:"กระป๋อง",packQty:1.0,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"zo54hd59",name:"ATM_สีสเปรย์ Spray Color Silver สีเงิน A300",cat:"สีกระป๋อง สีสเปรย์ Spray Color",baseUnit:"กระป๋อง",packUnit:"กระป๋อง",packQty:1.0,wPerBase:null,reorder:1.0,stock:1.0,note:""},
+  {id:"wf31zp87",name:"ATM_สีสเปรย์ Spray Color White สีขาว A200",cat:"สีกระป๋อง สีสเปรย์ Spray Color",baseUnit:"กระป๋อง",packUnit:"กระป๋อง",packQty:1.0,wPerBase:null,reorder:9.0,stock:8.0,note:""},
+  {id:"xb54oy39",name:"Bosny_สีสเปรย์ Spray Color Brown สีน้ำตาล",cat:"สีกระป๋อง สีสเปรย์ Spray Color",baseUnit:"กระป๋อง",packUnit:"กระป๋อง",packQty:1.0,wPerBase:null,reorder:3.0,stock:3.0,note:""},
+  {id:"ag88er39",name:"TOPDA_สีสเปรย์ Spray Color Gold 808 สีทอง",cat:"สีกระป๋อง สีสเปรย์ Spray Color",baseUnit:"กระป๋อง",packUnit:"กระป๋อง",packQty:1.0,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"qj91fa72",name:"Pten (PT)_ไส้ไก่สีขาว #6",cat:"ไส้ไก่",baseUnit:"แผ่น",packUnit:"ห่อ",packQty:1.0,wPerBase:null,reorder:2.0,stock:3.0,note:"#16"},
+  {id:"xb89rr62",name:"Pten (PT)_ไส้ไก่สีขาว #8",cat:"ไส้ไก่",baseUnit:"เส้น",packUnit:"ห่อ",packQty:1.0,wPerBase:null,reorder:2.0,stock:1.0,note:"#8"},
+  {id:"xc27nz21",name:"Pten (PT)_ไส้ไก่สีขาว #10",cat:"ไส้ไก่",baseUnit:"เมตร",packUnit:"ห่อ",packQty:1.0,wPerBase:null,reorder:2.0,stock:1.0,note:"#10"},
+  {id:"ed42kc21",name:"KENION_หางปลาแฉกเปลือย #1 หางปลา YS1.25-3 (หางปลาสายคอนโทรล)",cat:"หางปลา",baseUnit:"อัน",packUnit:"แพ็ก",packQty:100.0,wPerBase:null,reorder:5.0,stock:1200.0,note:"#1"},
+  {id:"is32ex46",name:"KENION_หางปลากลม (น้ำเงิน) VF2-8",cat:"หางปลา",baseUnit:"ถุง",packUnit:"ถุง",packQty:1,wPerBase:null,reorder:1.0,stock:0,note:""},
+  {id:"ph18dw49",name:"KENION_หางปลากลม (เหลือง) VF5.5-6",cat:"หางปลา",baseUnit:"ถุง",packUnit:"ถุง",packQty:1,wPerBase:null,reorder:1.0,stock:0,note:""},
+  {id:"re34nf19",name:"SHINO_หางปลาเข็มแบบหนา CP-35",cat:"หางปลา",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"sa81lh91",name:"T. Lug_T-LUG _หางปลาคอร์ดเอ็น CORD END CE0.5-8 สีส้ม",cat:"หางปลา",baseUnit:"ถุง",packUnit:"ถุง",packQty:1,wPerBase:null,reorder:1.0,stock:1.0,note:"0.5-8"},
+  {id:"sy29lx66",name:"T. Lug_T-LUG_หางปลาแฉก (แดง) YF 1.5-3S",cat:"หางปลา",baseUnit:"ถุง",packUnit:"ถุง",packQty:1,wPerBase:null,reorder:1.0,stock:1.0,note:"1.5-3"},
+  {id:"zc98ue67",name:"T. Lug_T-LUG_หางปลาแฉก (น้ำเงิน)  YF 2.5-4S",cat:"หางปลา",baseUnit:"ถุง",packUnit:"ถุง",packQty:1,wPerBase:null,reorder:1.0,stock:1.0,note:"2.5-4"},
+  {id:"fd31fx79",name:"T. Lug_T-LUG_หางปลาแฉก (เหลือง)  YF 6-4S",cat:"หางปลา",baseUnit:"ถุง",packUnit:"ถุง",packQty:1,wPerBase:null,reorder:1.0,stock:1.0,note:"6-4S"},
+  {id:"lg51dy58",name:"T. Lug_T-LUG_หางปลาทองแดงหนา #CL35-10",cat:"หางปลา",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:1.0,stock:1.0,note:"35-10"},
+  {id:"uj34wq19",name:"หางปลาเหลี่ยม (แดง) 1.8 mm.",cat:"หางปลา",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:60.0,stock:60.0,note:"1.8 mm"},
+  {id:"hj18dd24",name:"หางปลากลม (แดง) 1.5 mm.",cat:"หางปลา",baseUnit:"เส้น",packUnit:"อัน",packQty:4.0,wPerBase:null,reorder:55.0,stock:55.0,note:"1.5 mm"},
+  {id:"zr96wb48",name:"หางปลากลม แบบเข็ม  (แดง) 1.25s CE",cat:"หางปลา",baseUnit:"ถุง",packUnit:"อัน",packQty:100.0,wPerBase:null,reorder:200.0,stock:200.0,note:"1.25s"},
+  {id:"xe90jo91",name:"หางปลากลม แบบเข็ม  (น้ำเงิน) 1.25s CE",cat:"หางปลา",baseUnit:"แพ็ก",packUnit:"อัน",packQty:100.0,wPerBase:null,reorder:0,stock:0,note:"1.25s"},
+  {id:"hg23zz80",name:"หางปลาทองแดง #10-8",cat:"หางปลา",baseUnit:"แพ็ก",packUnit:"อัน",packQty:100.0,wPerBase:null,reorder:28.0,stock:27.0,note:"#10-8"},
+  {id:"ji24up83",name:"หางปลาทองแดง #120",cat:"หางปลา",baseUnit:"แพ็ก",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:0,note:"#120"},
+  {id:"fv17di41",name:"หางปลาทองแดง #16-8",cat:"หางปลา",baseUnit:"กระป๋อง",packUnit:"อัน",packQty:1.0,wPerBase:null,reorder:16.0,stock:30.0,note:"#16-8"},
+  {id:"zk22ow72",name:"หางปลาทองแดง #16-10",cat:"หางปลา",baseUnit:"คู่",packUnit:"อัน",packQty:1,wPerBase:null,reorder:41.0,stock:39.0,note:"#16-10"},
+  {id:"nk85gp84",name:"หางปลาทองแดง #25-8",cat:"หางปลา",baseUnit:"เส้น",packUnit:"อัน",packQty:1,wPerBase:null,reorder:30.0,stock:26.0,note:"#25-8"},
+  {id:"iv79oo90",name:"หางปลาทองแดง #35-8",cat:"หางปลา",baseUnit:"อัน",packUnit:"อัน",packQty:1.0,wPerBase:null,reorder:20.0,stock:30.0,note:"#35-10"},
+  {id:"6y2n9s8s",name:"หางปลาทองแดง #35-10",cat:"หางปลา",baseUnit:"อัน",packUnit:"อัน",packQty:1.0,wPerBase:null,reorder:20.0,stock:30.0,note:"#35-10"},
+  {id:"fw85ls28",name:"หางปลาทองแดง #50-10",cat:"หางปลา",baseUnit:"อัน",packUnit:"อัน",packQty:1.0,wPerBase:null,reorder:17.0,stock:27.0,note:"#50-10"},
+  {id:"f0b19beb",name:"หางปลาทองแดง #50-12",cat:"หางปลา",baseUnit:"ชิ้น",packUnit:"ชิ้น",packQty:1,wPerBase:null,reorder:0,stock:30.0,note:""},
+  {id:"mp72ol89",name:"หางปลาทองแดง #70-10",cat:"หางปลา",baseUnit:"อัน",packUnit:"อัน",packQty:1.0,wPerBase:null,reorder:3.0,stock:23.0,note:"#70-10"},
+  {id:"dy14dv91",name:"หางปลาทองแดง #70-12",cat:"หางปลา",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:7.0,stock:10.0,note:"#70-12"},
+  {id:"vz38hd27",name:"หางปลาทองแดง #95-10",cat:"หางปลา",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:30.0,note:"#95"},
+  {id:"we34dk92",name:"หางปลาทองแดง #95-12",cat:"หางปลา",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:30.0,note:"#95"},
+  {id:"am31eu93",name:"หางปลาอลูมิเนียม #50",cat:"หางปลา",baseUnit:"แพ็ก",packUnit:"อัน",packQty:10.0,wPerBase:null,reorder:3.0,stock:3.0,note:"#50"},
+  {id:"vm32jq40",name:"หางปลาอลูมิเนียม #70",cat:"หางปลา",baseUnit:"อัน",packUnit:"อัน",packQty:1.0,wPerBase:null,reorder:0,stock:0,note:"#51"},
+  {id:"yy54ba96",name:"เหล็กฉาก 11/2x3mm.",cat:"เหล็กฉาก",baseUnit:"เส้น",packUnit:"เส้น",packQty:1.0,wPerBase:null,reorder:0,stock:0,note:"4 M"},
+  {id:"jd61em18",name:"ARR_CONNECTOR คอนเเนคเตอร์สีเหลือง 1/2\"",cat:"อุปกรณ์ท่อ PVC",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:0,note:"1/2 \""},
+  {id:"py58ep19",name:"ARR_CONNECTOR คอนเเนคเตอร์สีเหลือง 3/8\"",cat:"อุปกรณ์ท่อ PVC",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:0,note:"3/8 \""},
+  {id:"3797eb39",name:"CONNECTOR คอนเนคเตอร์สีเหลือง 3/4\"",cat:"Connector อุปกรณ์ท่อ PVC",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:8.0,note:""},
+  {id:"cece4c07",name:"CONNECTOR คอนเนคเตอร์สีเหลือง 1\"",cat:"Connector อุปกรณ์ท่อ PVC",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:4.0,note:""},
+  {id:"jd61e7g7",name:"ARR_CONNECTOR คอนเเนคเตอร์สีขาว 20 mm.",cat:"อุปกรณ์ท่อ PVC",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:0,note:"20 mm."},
+  {id:"xr18ya20",name:"CONNECTOR คอนเนคเตอร์กันน้ำ 1\"",cat:"อุปกรณ์ท่อ PVC",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:0,note:"1 \""},
+  {id:"pt10jh27",name:"CONNECTOR คอนเนคเตอร์กันน้ำ 1 1/4\"",cat:"อุปกรณ์ท่อ PVC",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:0,note:"1 1/4 \""},
+  {id:"pt10jh28",name:"CONNECTOR คอนเนคเตอร์กันน้ำ 1 1/2\"",cat:"อุปกรณ์ท่อ PVC",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:0,note:"1 1/4 \""},
+  {id:"is18da58",name:"ข้อต่อตรง PVC สีขาว 20 MM",cat:"อุปกรณ์ท่อ PVC",baseUnit:"แพ็ก",packUnit:"อัน",packQty:100.0,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"uy40dq26",name:"แคลมป์ก้ามปู PVC สีขาว 20MM",cat:"อุปกรณ์ท่อ PVC",baseUnit:"แพ็ก",packUnit:"อัน",packQty:100.0,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"el83im76",name:"ท่อร้อยสายไฟ PVC สีขาว 20MM 1\" ",cat:"อุปกรณ์ท่อ PVC",baseUnit:"เส้น",packUnit:"เส้น",packQty:1,wPerBase:null,reorder:0,stock:0,note:"20 MM 1\""},
+  {id:"43fe8im6",name:"ท่อ HDPE 25 mm.",cat:"อุปกรณ์ท่อ PVC HDPE",baseUnit:"เส้น",packUnit:"เส้น",packQty:1,wPerBase:null,reorder:0,stock:0,note:"25 mm."},
+  {id:"8f5846k7",name:"ข้อต่อ HDPE 25 mm.",cat:"อุปกรณ์ท่อ PVC HDPE",baseUnit:"อัน",packUnit:"อัน",packQty:1.0,wPerBase:null,reorder:0,stock:0,note:"25 mm."},
+  {id:"lx48va56",name:"ท่ออ่อนกันน้ำ 1\"",cat:"อุปกรณ์ท่อ PVC",baseUnit:"เมตร",packUnit:"เมตร",packQty:1,wPerBase:null,reorder:0,stock:0,note:"1\""},
+  {id:"pz61nw19",name:"ท่ออ่อนกันน้ำ 1 1/4\"",cat:"อุปกรณ์ท่อ PVC",baseUnit:"เมตร",packUnit:"เมตร",packQty:1,wPerBase:null,reorder:0,stock:0,note:"1 1/4\""},
+  {id:"pg13bv23",name:"จ้างทำเอง_เหล็กแผ่น เส้นผ่าศูนย์กลาง3\" หนา 3mm",cat:"อุปกรณ์เสริม",baseUnit:"แผ่น",packUnit:"แผ่น",packQty:1.0,wPerBase:null,reorder:6.0,stock:0,note:""},
+  {id:"pk83pz43",name:"สายยางกันกรอบตู้",cat:"อุปกรณ์เสริม กันฝุ่น กันน้ำ",baseUnit:"เส้น",packUnit:"เมตร",packQty:1,wPerBase:null,reorder:1.0,stock:1.0,note:""},
+  {id:"ej72dx56",name:"Bticino_BTICINO_เมนเบรกเกอร์ 63A",cat:"Safety Breaker เบรกเกอร์",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:"63A"},
+  {id:"bp98vv51",name:"Panasonic_เซฟตี้เบรกเกอร์ เบรกเกอร์ดำ BS 1110 YT 10A",cat:"Safety Breaker เบรกเกอร์",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:4.0,note:"10A"},
+  {id:"qz37xp34",name:"Panasonic_เซฟตี้เบรกเกอร์ เบรกเกอร์ดำ BS 1111 YT 15A",cat:"Safety Breaker เบรกเกอร์",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:1.0,note:"15A"},
+  {id:"hk15ey27",name:"Panasonic_เซฟตี้เบรกเกอร์ เบรกเกอร์ดำ BS 1112 YT 20A",cat:"Safety Breaker เบรกเกอร์",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:4.0,note:"20A"},
+  {id:"mh30tx24",name:"Panasonic_เซฟตี้เบรกเกอร์ เบรกเกอร์ดำ BS 1113 YT 30A 2P",cat:"Safety Breaker เบรกเกอร์",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:6.0,note:"30A 2P"},
+  {id:"oe86ei30",name:"Schneider_SHD_BREAKER 3P 32A 6KA QO332VSC6T",cat:"Breaker เบรกเกอร์",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:"32A 6KA"},
+  {id:"nh87eg32",name:"Schneider_SHD_BREAKER 3P 50KA C63N32D630",cat:"Breaker เบรกเกอร์",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:"50KA"},
+  {id:"jg13zf31",name:"Schneider_SHD_BREAKER 3P 63A 6KA QO363VSC6T",cat:"Breaker เบรกเกอร์",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:"63A 6KA"},
+  {id:"ai38gy54",name:"Schneider_SHD_BREAKER C10F3TM100 NSX100F 3P 100A 36KA",cat:"Breaker เบรกเกอร์",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:"100A 36KA"},
+  {id:"yj92qr16",name:"Schneider_SHD_BREAKER LV525333 CVS250F 3P 250A 36KA",cat:"Breaker เบรกเกอร์",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:"250A 36KA"},
+  {id:"cq95bx18",name:"Schneider_SHD_BREAKER NS800N 3P NS08N3F20X",cat:"Breaker เบรกเกอร์",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"bs83ru48",name:"Schneider_SHD_C25F3TM250 NSX250F 3P 250A 36KA",cat:"Breaker เบรกเกอร์",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:"250A 36KA"},
+  {id:"sp25xe85",name:"Cikachi_CIKACHI_BUZZER BL-1 220V",cat:"Buzzer",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"ub18el46",name:"Schneider_SHD_CONTACTOR BLOCK LADN22",cat:"Contactor block",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"mj93wq47",name:"ELZEN_CT MSQ-40 400/5A",cat:"CT Current Transformer",baseUnit:"อัน",packUnit:"อัน",packQty:1.0,wPerBase:null,reorder:0,stock:0,note:"400/5A"},
+  {id:"xe78hq63",name:"ELZEN_CT MSQ-60 400/5A ",cat:"CT Current Transformer",baseUnit:"อัน",packUnit:"ตัว",packQty:1.0,wPerBase:null,reorder:0,stock:1.0,note:""},
+  {id:"dr34jp18",name:"ELZEN_CT MSQ-60 600/5A ",cat:"CT Current Transformer",baseUnit:"อัน",packUnit:"ตัว",packQty:1.0,wPerBase:null,reorder:4.0,stock:0,note:""},
+  {id:"pw23dr39",name:"QUBIX_CT CP62/40 400/5A",cat:"CT Current Transformer",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"yz22yz96",name:"QUBIX CT MSQ-40 200/5A 5VA",cat:"CT Current Transformer",baseUnit:"อัน",packUnit:"อัน",packQty:1.0,wPerBase:null,reorder:0,stock:9.0,note:""},
+  {id:"eq39ns56",name:"Primus_PRIMUS_Digital Amp Meter TCM-94N-1-A",cat:"Digital Meter",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:2.0,note:""},
+  {id:"mz81fh10",name:"Primus_PRIMUS_Digital Amp Meter TCM-94N-1-AB",cat:"Digital Meter",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:3.0,note:""},
+  {id:"mm87sy81",name:"WIP_Digital Phase Protection W-0P2 220-240Vac",cat:"Digital Meter",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:2.0,note:""},
+  {id:"ml44rj79",name:"WIP_Digital Phase Protection W-0P4 380-415Vac",cat:"Digital Meter",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:3.0,note:""},
+  {id:"vb46ou99",name:"Schneider_SHD_PowerMeter EasyLogic Metsepm 2230",cat:"Easy logic pm2230",baseUnit:"อัน",packUnit:"อัน",packQty:1.0,wPerBase:null,reorder:0,stock:1.0,note:""},
+  {id:"no67tl23",name:"ตู้ควบคุม FIRE ALARM 2 ZONE CL-2100E",cat:"Fire Alarm",baseUnit:"ชิ้น",packUnit:"ชิ้น",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"pw28tt24",name:"Schneider_SHD_INVERTER ATS490D75Y",cat:"Inverter",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"vh62gn66",name:"Schneider_SHD_INVERTER ATV310HU40N4E",cat:"Inverter",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"ja56vl78",name:"Link_ปลอกหุ้มหัวแลน LAN CAT-6",cat:"LAN",baseUnit:"แพ็ก",packUnit:"อัน",packQty:10.0,wPerBase:null,reorder:1.0,stock:0,note:""},
+  {id:"ae28ld67",name:"Link_สายแลน LAN CAT-6",cat:"LAN",baseUnit:"เมตร",packUnit:"เมตร",packQty:1.0,wPerBase:null,reorder:200.0,stock:0,note:""},
+  {id:"qx59bb48",name:"Link_หัวแลน LAN CAT-6",cat:"LAN",baseUnit:"แพ็ก",packUnit:"อัน",packQty:10.0,wPerBase:null,reorder:1.0,stock:0,note:""},
+  {id:"ji22ox37",name:"Omron_OMRON_LIMIT SWITCH WLCA2",cat:"Limit switch",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"rd95er85",name:"Omron_OMRON_LIMIT SWITCH WLCA2-2-N",cat:"Limit switch",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"rx26pm26",name:"ABB_MAGNETIC AF 09-30-01-13 4KW",cat:"Magnetic Contactor",baseUnit:"ตัว",packUnit:"ตัว",packQty:1.0,wPerBase:null,reorder:2.0,stock:2.0,note:"4KW"},
+  {id:"ol41ai65",name:"ABB_MAGNETIC AF12-30-10-13 5.5KW",cat:"Magnetic Contactor",baseUnit:"ตัว",packUnit:"ตัว",packQty:1.0,wPerBase:null,reorder:2.0,stock:2.0,note:"5.5KW"},
+  {id:"ef46ac19",name:"ABB_MAGNETIC AF16-30-01-13 7.5KW",cat:"Magnetic Contactor",baseUnit:"ตัว",packUnit:"ตัว",packQty:1.0,wPerBase:null,reorder:2.0,stock:2.0,note:"7.5KW"},
+  {id:"a55da57f",name:"ABB_MAGNETIC AF26-30-11-13 ",cat:"Magnetic Contactor",baseUnit:"ตัว",packUnit:"ตัว",packQty:1.0,wPerBase:null,reorder:1.0,stock:0,note:""},
+  {id:"io47gw93",name:"FUJI ELECTRIC_FUJI_ชุด MAGNETIC SC-N1 220V + OL 18-26A",cat:"Magnetic Contactor",baseUnit:"ชุด",packUnit:"ชุด",packQty:1,wPerBase:null,reorder:0,stock:0,note:"18-26 A"},
+  {id:"hb15fu96",name:"FUJI ELECTRIC_FUJI_ชุด MAGNETIC SW-03/3H 220V + OL 4-6A",cat:"Magnetic Contactor",baseUnit:"ชุด",packUnit:"ชุด",packQty:1,wPerBase:null,reorder:0,stock:0,note:"4-6 A"},
+  {id:"iy17qf11",name:"FUJI ELECTRIC_FUJI_ชุด MAGNETIC SW-05/3H 220V + OL 7-11A",cat:"Magnetic Contactor",baseUnit:"ชุด",packUnit:"ชุด",packQty:1,wPerBase:null,reorder:0,stock:0,note:"7-11 A"},
+  {id:"jr92gf66",name:"FUJI ELECTRIC_FUJI_ชุด MAGNETIC SW-5-1/3H 220V + OL 12-18A",cat:"Magnetic Contactor",baseUnit:"ชุด",packUnit:"ชุด",packQty:1,wPerBase:null,reorder:0,stock:0,note:"12-18 A"},
+  {id:"hk28hy60",name:"Mitsubishi_MITSU_ชุด MAGNETIC MSO-T10 220V 5A + OL 4-6A",cat:"Magnetic Contactor",baseUnit:"ชุด",packUnit:"ชุด",packQty:1,wPerBase:null,reorder:1.0,stock:0,note:"4-6 A"},
+  {id:"cf22zg60",name:"Mitsubishi_MITSU_ชุด MAGNETIC MSO-T12 220V 9A + OL 7-11A",cat:"Magnetic Contactor",baseUnit:"ชุด",packUnit:"ชุด",packQty:1,wPerBase:null,reorder:1.0,stock:0,note:"7-11 A"},
+  {id:"rw27xj56",name:"Mitsubishi_MITSU_ชุด MAGNETIC MSO-T20 220V 9A + OL 9-13A",cat:"Magnetic Contactor",baseUnit:"ชุด",packUnit:"ชุด",packQty:1,wPerBase:null,reorder:1.0,stock:0,note:"9-13 A"},
+  {id:"mb50cq67",name:"Mitsubishi_MITSU_ชุด MAGNETIC MSO-T21 220V 9A + OL 12-18A",cat:"Magnetic Contactor",baseUnit:"ชุด",packUnit:"ชุด",packQty:1,wPerBase:null,reorder:1.0,stock:0,note:"12-18 A"},
+  {id:"le61oa55",name:"Mitsubishi_MITSU_ชุด MAGNETIC MSO-T25 220V + OL 18-26A",cat:"Magnetic Contactor",baseUnit:"ชุด",packUnit:"ชุด",packQty:1,wPerBase:null,reorder:0,stock:0,note:"18-36 A"},
+  {id:"3sd85fg6",name:"Mitsubishi_MITSU_ชุด MAGNETIC MSO-T35 220V ",cat:"Magnetic Contactor",baseUnit:"ชุด",packUnit:"ชุด",packQty:1,wPerBase:null,reorder:1.0,stock:0,note:"18-36 A"},
+  {id:"hz23cj91",name:"Mitsubishi_MITSU_MAGNETIC S-T10 220V (AC1=20A)",cat:"Magnetic Contactor",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:6.0,stock:0,note:"20 A"},
+  {id:"du47fj94",name:"Mitsubishi_MITSU_MAGNETIC S-T12 220V (AC1=20A)",cat:"Magnetic Contactor",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:3.0,stock:0,note:"20 A"},
+  {id:"ab17do69",name:"Mitsubishi_MITSU_MAGNETIC S-T20 220V (AC1=20A)",cat:"Magnetic Contactor",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:3.0,stock:0,note:"20 A"},
+  {id:"fj93ys41",name:"Mitsubishi_MITSU_MAGNETIC S-T21 220V (AC1=32A)",cat:"Magnetic Contactor",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:"32 A"},
+  {id:"ey94kv85",name:"Mitsubishi_MITSU_MAGNETIC S-T25 220V (AC1=32A)",cat:"Magnetic Contactor",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:4.0,stock:0,note:"32 A"},
+  {id:"95dd85ac",name:"Mitsubishi_MITSU_MAGNETIC S-T35 220V (AC1=32A)",cat:"Magnetic Contactor",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:2.0,stock:0,note:"32 A"},
+  {id:"5jd98d2s",name:"Mitsubishi_MITSU_MAGNETIC S-T50 220V (AC1= 80A)",cat:"Magnetic Contactor",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:1.0,stock:0,note:""},
+  {id:"oq66du27",name:"Mitsubishi_MITSU_MAGNETIC S-T65 220V (AC100A)",cat:"Magnetic Contactor",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:"220 V"},
+  {id:"sa85wd49",name:"Mitsubishi_MITSU_OVERLOAD TH-T50 29(24-34)A",cat:"Magnetic Contactor",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:2.0,stock:0,note:"18-26 A"},
+  {id:"cx26wn39",name:"Schneider_SHD_CONTACTOR LC1D09M7",cat:"Magnetic Contactor",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"nm70it80",name:"Schneider_SHD_CONTACTOR LC1D12M7",cat:"Magnetic Contactor",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"wa26en92",name:"Schneider_SHD_CONTACTOR LC1D18M7",cat:"Magnetic Contactor",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"zs50bj72",name:"Schneider_SHD_CONTACTOR LC1D25B7",cat:"Magnetic Contactor",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"gs25zz11",name:"Schneider_SHD_CONTACTOR LC1D25M7",cat:"Magnetic Contactor",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"it54xm91",name:"Schneider_SHD_CONTACTOR LC1D32M7",cat:"Magnetic Contactor",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"fw47be55",name:"Schneider_SHD_CONTACTOR LC1D50AM7",cat:"Magnetic Contactor",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"zm52kb56",name:"Schneider_SHD_CONTACTOR LC1D80M7",cat:"Magnetic Contactor",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"oc92nb10",name:"ABB_CB 1P SH201-C6",cat:"MCB Circuit Breaker",baseUnit:"ตัว",packUnit:"กล่อง, ตัว",packQty:12.0,wPerBase:null,reorder:7.0,stock:59.0,note:"6W 1P"},
+  {id:"bc22rc15",name:"ABB_CB 1P SH201-C10",cat:"MCB Circuit Breaker",baseUnit:"ตัว",packUnit:"กล่อง, ตัว",packQty:12.0,wPerBase:null,reorder:12.0,stock:12.0,note:""},
+  {id:"hj85mj39",name:"ABB_CB 1P SH201-C16",cat:"MCB Circuit Breaker",baseUnit:"ตัว",packUnit:"กล่อง, ตัว",packQty:12.0,wPerBase:null,reorder:12.0,stock:12.0,note:""},
+  {id:"mg66am97",name:"ABB_CB 1P SH201-C20",cat:"MCB Circuit Breaker",baseUnit:"ตัว",packUnit:"กล่อง, ตัว",packQty:12.0,wPerBase:null,reorder:12.0,stock:12.0,note:""},
+  {id:"lw79ov48",name:"ABB_CB 1P SH201-C32",cat:"MCB Circuit Breaker",baseUnit:"ตัว",packUnit:"กล่อง, ตัว",packQty:12.0,wPerBase:null,reorder:12.0,stock:12.0,note:""},
+  {id:"hx57jp53",name:"ABB_CB 1P SH201-C40",cat:"MCB Circuit Breaker",baseUnit:"ตัว",packUnit:"กล่อง, ตัว",packQty:12.0,wPerBase:null,reorder:12.0,stock:12.0,note:""},
+  {id:"kd51yb55",name:"ABB_CB 1P SH201-C50",cat:"MCB Circuit Breaker",baseUnit:"ตัว",packUnit:"กล่อง, ตัว",packQty:12.0,wPerBase:null,reorder:12.0,stock:12.0,note:""},
+  {id:"fh95de24",name:"ABB_CB 1P SH201-C63",cat:"MCB Circuit Breaker",baseUnit:"ตัว",packUnit:"กล่อง, ตัว",packQty:12.0,wPerBase:null,reorder:12.0,stock:12.0,note:""},
+  {id:"qd28xr92",name:"ABB_CB 2P SH202-C10",cat:"MCB Circuit Breaker",baseUnit:"ตัว",packUnit:"กล่อง, ตัว",packQty:6.0,wPerBase:null,reorder:6.0,stock:0,note:"10A 2P"},
+  {id:"lg58kq14",name:"ABB_CB 2P SH202-C16",cat:"MCB Circuit Breaker",baseUnit:"ตัว",packUnit:"กล่อง, ตัว",packQty:6.0,wPerBase:null,reorder:6.0,stock:6.0,note:""},
+  {id:"bg49ae37",name:"ABB_CB 2P SH202-C20",cat:"MCB Circuit Breaker",baseUnit:"ตัว",packUnit:"กล่อง, ตัว",packQty:6.0,wPerBase:null,reorder:6.0,stock:6.0,note:""},
+  {id:"zt66tk41",name:"ABB_CB 2P SH202-C32",cat:"MCB Circuit Breaker",baseUnit:"ตัว",packUnit:"กล่อง, ตัว",packQty:6.0,wPerBase:null,reorder:6.0,stock:6.0,note:""},
+  {id:"nv98na48",name:"ABB_CB 2P SH202-C40",cat:"MCB Circuit Breaker",baseUnit:"ตัว",packUnit:"กล่อง, ตัว",packQty:6.0,wPerBase:null,reorder:6.0,stock:6.0,note:""},
+  {id:"kf33aw30",name:"ABB_CB 3P SH203-C16",cat:"MCB Circuit Breaker",baseUnit:"ตัว",packUnit:"กล่อง, ตัว",packQty:4.0,wPerBase:null,reorder:4.0,stock:4.0,note:""},
+  {id:"as71us89",name:"ABB_CB 3P SH203-C20",cat:"MCB Circuit Breaker",baseUnit:"ตัว",packUnit:"กล่อง, ตัว",packQty:4.0,wPerBase:null,reorder:4.0,stock:4.0,note:""},
+  {id:"fc65ob90",name:"ABB_CB 3P SH203-C32",cat:"MCB Circuit Breaker",baseUnit:"ตัว",packUnit:"กล่อง, ตัว",packQty:4.0,wPerBase:null,reorder:4.0,stock:4.0,note:""},
+  {id:"wc56ph99",name:"ABB_CB 3P SH203-C63",cat:"MCB Circuit Breaker",baseUnit:"ตัว",packUnit:"กล่อง, ตัว",packQty:4.0,wPerBase:null,reorder:4.0,stock:12.0,note:""},
+  {id:"sp77rf10",name:"ABB_CB 2P S202M - C20",cat:"MCB Circuit Breaker",baseUnit:"ตัว",packUnit:"กล่อง, ตัว",packQty:6.0,wPerBase:null,reorder:6.0,stock:6.0,note:""},
+  {id:"ip68ji51",name:"ABB_CB 3P S203M - C20",cat:"MCB Circuit Breaker",baseUnit:"ตัว",packUnit:"กล่อง, ตัว",packQty:4.0,wPerBase:null,reorder:4.0,stock:4.0,note:""},
+  {id:"mj32fh70",name:"ABB_CB 3P S203M - C32",cat:"MCB Circuit Breaker",baseUnit:"ตัว",packUnit:"กล่อง, ตัว",packQty:4.0,wPerBase:null,reorder:4.0,stock:4.0,note:""},
+  {id:"dg55rk79",name:"ABB_CB 3P S203M - C63",cat:"MCB Circuit Breaker",baseUnit:"ตัว",packUnit:"กล่อง, ตัว",packQty:4.0,wPerBase:null,reorder:2.0,stock:2.0,note:""},
+  {id:"ym84wg51",name:"ABB_BREAKER A1C 3P 25kA 100AT/125AF",cat:"MCCB Circuit Breaker",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:1.0,stock:0,note:""},
+  {id:"wv93wc67",name:"ABB_BREAKER A1C 3P 25kA 125AT/125AF",cat:"MCCB Circuit Breaker",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:1.0,stock:0,note:""},
+  {id:"zt39yj40",name:"ABB_BREAKER A1C 3P 25kA 60AT/125AF",cat:"MCCB Circuit Breaker",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:1.0,stock:0,note:""},
+  {id:"nx73rh99",name:"ABB_BREAKER A1C 3P 25kA 80AT/125AF",cat:"MCCB Circuit Breaker",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:1.0,stock:0,note:""},
+  {id:"s52e63f4",name:"ABB_SACE Formula A1 C 125 3P TMF 60/600 R60",cat:"MCCB Circuit Breaker",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:1.0,stock:1.0,note:""},
+  {id:"e11g67r8",name:"ABB_SACE Formula A1 C 125 3P TMF80/800 R80",cat:"MCCB Circuit Breaker",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:1.0,stock:1.0,note:""},
+  {id:"r94s17z6",name:"ABB_SACE Formula A1 C 125 3P TMF100/1000 R100",cat:"MCCB Circuit Breaker",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:1.0,stock:1.0,note:""},
+  {id:"k37c65w7",name:"ABB_SACE Formula A1 C 125 3P TMF125/1250 R125",cat:"MCCB Circuit Breaker",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:1.0,stock:1.0,note:""},
+  {id:"dp13vc63",name:"ABB_BREAKER A3N400 3P 36KA 400A",cat:"MCCB Circuit Breaker",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:"400A 36K"},
+  {id:"ux78qq57",name:"FUJI ELECTRIC_FUJI_MCCB BW32AAC 3P 20A 440 V",cat:"MCCB Circuit Breaker",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:2.0,stock:0,note:"20 A"},
+  {id:"hd36sn89",name:"FUJI ELECTRIC_FUJI_MCCB BW32AAC 3P 32A 440 V",cat:"MCCB Circuit Breaker",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:2.0,stock:0,note:"32 A"},
+  {id:"dp89ks62",name:"FUJI ELECTRIC_FUJI_MCCB BW32AAC 3P 50A 500 V",cat:"MCCB Circuit Breaker",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:2.0,stock:0,note:"50 A"},
+  {id:"1h3e5f6a",name:"Mitsubishi_MITSU_BREAKER NF32-SV 3P 10A",cat:"MCCB Circuit Breaker",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:2.0,note:"10 A"},
+  {id:"5d6d7bs",name:"Mitsubishi_MITSU_BREAKER NF32-SV 3P 20A",cat:"MCCB Circuit Breaker",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:2.0,note:"20 A"},
+  {id:"d6v9gf42",name:"Mitsubishi_MITSU_BREAKER NF32-SV 3P 32A",cat:"MCCB Circuit Breaker",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:2.0,note:"32 A"},
+  {id:"gg56ge12",name:"Mitsubishi_MITSU_BREAKER NF63-CV 3P 50A",cat:"MCCB Circuit Breaker",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:2.0,stock:2.0,note:"50 A"},
+  {id:"12g56e1u",name:"Mitsubishi_MITSU_BREAKER NF63-CV 3P 63A",cat:"MCCB Circuit Breaker",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:2.0,note:"63 A"},
+  {id:"mk11op85",name:"Mitsubishi_MITSU_BREAKER NF125-CV 3P 100A",cat:"MCCB Circuit Breaker",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:1.0,stock:1.0,note:"100 A"},
+  {id:"pb85mk11",name:"Mitsubishi_MITSU_BREAKER NF125-CV 3P 125A",cat:"MCCB Circuit Breaker",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:1.0,stock:2.0,note:"125 A"},
+  {id:"en21az32",name:"Mitsubishi_MITSU_BREAKER NF250-CV 3P 150A",cat:"MCCB Circuit Breaker",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:1.0,stock:0,note:"150 A"},
+  {id:"kx66pv53",name:"Mitsubishi_MITSU_BREAKER NF250-CV 3P 250A",cat:"MCCB Circuit Breaker",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:1.0,stock:1.0,note:"250 A"},
+  {id:"sf64yq45",name:"ABB_MOTOR STARTER MS132-12",cat:"MotorStarter",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"vb65we28",name:"Mitsubishi_MITSU_OVERLOAD TH-T18 5A(4-6)A",cat:"Overload Relay",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:2.0,note:"4-6 A"},
+  {id:"hw75la49",name:"Mitsubishi_MITSU_OVERLOAD TH-T18 9A(7-11)A",cat:"Overload Relay",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:2.0,note:"7-11 A"},
+  {id:"ho13rh82",name:"Mitsubishi_MITSU_OVERLOAD TH-T18 11A(9-13)A",cat:"Overload Relay",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:2.0,note:"9-13 A"},
+  {id:"ga45dv36",name:"Mitsubishi_MITSU_OVERLOAD TH-T18 15A(12-18)A",cat:"Overload Relay",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:3.0,note:"12-18 A"},
+  {id:"bq25yj85",name:"Mitsubishi_MITSU_OVERLOAD TH-T25 15A(12-18)A",cat:"Overload Relay",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:"12-18 A"},
+  {id:"dd34iz66",name:"Mitsubishi_MITSU_OVERLOAD TH-T25 22A(18-26)A",cat:"Overload Relay",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:4.0,note:"18-26 A"},
+  {id:"3dc45xv8",name:"Mitsubishi_MITSU_OVERLOAD TH-T50 42A(34-50)A",cat:"Overload Relay",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:1.0,note:"34-50 A"},
+  {id:"dd34iz66",name:"Mitsubishi_MITSU_OVERLOAD TH-T50 29A(24-34)A",cat:"Overload Relay",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:2.0,note:"24-34 A"},
+  {id:"br19sc49",name:"Schneider_SHD_OVERLOAD 5.5-8A LRD12",cat:"Overload Relay",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:"5.5-8A"},
+  {id:"bo25kd27",name:"Schneider_SHD_OVERLOAD 7-10A LRD14",cat:"Overload Relay",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:"7-10A"},
+  {id:"wz29lk45",name:"Schneider_SHD_OVERLOAD 9-13A LRD16",cat:"Overload Relay",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:"9-13A"},
+  {id:"fo23kw63",name:"Schneider_SHD_OVERLOAD 12-18A LRD21",cat:"Overload Relay",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:"12-18A"},
+  {id:"md93yb72",name:"Schneider_SHD_OVERLOAD 17-25A LRD22",cat:"Overload Relay",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:"17-25A"},
+  {id:"fz47rt78",name:"Schneider_SHD_OVERLOAD 23-32A LRD32 ",cat:"Overload Relay",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:"23-32A"},
+  {id:"oy39it36",name:"Schneider_SHD_OVERLOAD 48-65A LRD365",cat:"Overload Relay",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:"48-65A"},
+  {id:"eo71yu27",name:"Schneider_SHD_OVERLOAD GVAD1010",cat:"Overload Relay",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"ie26es48",name:"Schneider_SHD_PILOT LAMP สีขาว XA2EVM1LC",cat:"Pilot Lamp",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:10.0,stock:27.0,note:""},
+  {id:"pd68kp69",name:"Schneider_SHD_PILOT LAMP สีเขียว XA2EVM3LC",cat:"Pilot Lamp",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:10.0,note:""},
+  {id:"qy53ya15",name:"Schneider_SHD_PILOT LAMP สีแดง XA2EVM4LC",cat:"Pilot Lamp",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:10.0,note:""},
+  {id:"rf59aj26",name:"Schneider_SHD_PILOT LAMP สีเขียว XB7EV03MP 220V",cat:"Pilot Lamp",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:10.0,note:""},
+  {id:"hz58sz57",name:"Schneider_SHD_PILOT LAMP สีแดง XB7EV04MP 220V",cat:"Pilot Lamp",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:10.0,note:""},
+  {id:"mb12pl41",name:"Schneider_SHD_PILOT LAMP สีเหลือง XB7EV05MP 220V",cat:"Pilot Lamp",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:10.0,stock:9.0,note:""},
+  {id:"ld95jt46",name:"Schneider_SHD_PILOT LAMP สีน้ำเงิน XB7EV06MP 220V",cat:"Pilot Lamp",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:10.0,stock:9.0,note:""},
+  {id:"pf27pb31",name:"Schneider_SHD_PILOT LAMP สีขาว XB7EV07MP 220V",cat:"Pilot Lamp",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:10.0,note:""},
+  {id:"oa30wv51",name:"Tiger_TIGER_PILOT LAMP (ขาว)",cat:"Pilot Lamp",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:17.0,note:""},
+  {id:"qu58vt27",name:"Tiger_TIGER_PILOT LAMP (เขียว)",cat:"Pilot Lamp",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:10.0,note:""},
+  {id:"jr19at81",name:"Tiger_TIGER_PILOT LAMP (แดง)",cat:"Pilot Lamp",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:10.0,note:""},
+  {id:"bk27mn60",name:"Tiger_TIGER_PILOT LAMP (ฟ้า)",cat:"Pilot Lamp",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:10.0,note:""},
+  {id:"yw41ec68",name:"Tiger_TIGER_PILOT LAMP (เหลือง)",cat:"Pilot Lamp",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:10.0,note:""},
+  {id:"xg38we65",name:"HITACHI_POWER FACTOR CONTROLLER RVC8",cat:"Power Factor Controller",baseUnit:"ตัว",packUnit:"ตัว",packQty:100.0,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"ak32wy93",name:"Schneider_SHD_เพาว์เวอร์ปลั๊กตัวผู้ PKX32M735",cat:"Power Plug",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"ew73bz27",name:"MEANWELL_POWER SUPPLY 220VAC 24VDC",cat:"Power Supply",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:"220VAC 24VDC"},
+  {id:"xh32kj86",name:"MARU_PUSH BUTTON SWITCH",cat:"Push Button",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"hk24ds25",name:"Schneider_SHD_PUSH BUTTON สีดำ 1NO XB7NA21",cat:"Push Button",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:10.0,note:""},
+  {id:"mt80fm26",name:"Schneider_SHD_PUSH BUTTON สีเขียว 1NO XB7NA31",cat:"Push Button",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:10.0,note:""},
+  {id:"ke75ka33",name:"Schneider_SHD_PUSH BUTTON สีแดง 1NC XB7NA42",cat:"Push Button",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:10.0,stock:9.0,note:""},
+  {id:"wl14wf30",name:"Omron_OMRON_RELAY MKS3P 220VAC + SOCKET PF113A-E",cat:"Relay",baseUnit:"ชุด",packUnit:"ชุด",packQty:1,wPerBase:null,reorder:5.0,stock:0,note:""},
+  {id:"fc41kq79",name:"Omron_OMRON_RELAY MY2N-GS 220VAC + SOCKET PYFZ-08-E",cat:"Relay",baseUnit:"ชุด",packUnit:"ชุด",packQty:1,wPerBase:null,reorder:5.0,stock:0,note:""},
+  {id:"pf30by77",name:"Omron_OMRON_RELAY MY4N-GS 220VAC + SOCKET PYFZ-14-E ",cat:"Relay",baseUnit:"ชุด",packUnit:"ชุด",packQty:1,wPerBase:null,reorder:4.0,stock:0,note:""},
+  {id:"xx33el98",name:"Schneider_SHD_RELAY RXM4AB2P7 + SOCKET",cat:"Relay",baseUnit:"ชุด",packUnit:"ชุด",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"qa20yz83",name:"Schneider_SHD_RELAY SR3B261FU zelio 05500",cat:"Relay",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:1.0,stock:2.0,note:""},
+  {id:"ev96eq59",name:"Schneider_SHD_SMART RELAY SR3XT141FU zelio 05516",cat:"Relay",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:4.0,stock:3.0,note:""},
+  {id:"ge92dd52",name:"Omron_รีเลย์ MKS3P  (10A 30VDC 10A250VAC) single phase only",cat:"Relay/Contactor",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:5.0,stock:0,note:""},
+  {id:"ir45li38",name:"Omron_รีเลย์ MY2N-GS 220VAC (7A 30VDC 7A 250VAC)",cat:"Relay/Contactor",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:5.0,stock:0,note:"7A 30VDC 250VAC"},
+  {id:"nc67kw66",name:"Omron_รีเลย์ MY4N-GS 220VAC (6A 30VDC 6A250VAC)",cat:"Relay/Contactor",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:4.0,stock:0,note:"6A 30VDC 250VAC"},
+  {id:"rj54up46",name:"Red Lion_REDLION_PAXC0S20",cat:"Relay/Contactor",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:2.0,stock:2.0,note:""},
+  {id:"gz60ph87",name:"Red Lion_REDLION_PAXH0000",cat:"Relay/Contactor",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:3.0,stock:3.0,note:""},
+  {id:"la89ez18",name:"Omron_Socket PF113A-E  11 ขา ใช้กับ MKS3P",cat:"Relay Socket",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:5.0,stock:0,note:""},
+  {id:"yo59vx39",name:"Omron_Socket PYFZ-08-E  8 ขา ใช้กับ MY2 MY2N MY2Z MY2NJ H3Y-2",cat:"Relay Socket",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:5.0,stock:0,note:""},
+  {id:"wg68oz12",name:"Omron_Socket PYFZ-14-E  14 ขา ใช้กับ MY4 MY4N MY4Z MY4NJ H3Y-4",cat:"Relay Socket",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:4.0,stock:0,note:""},
+  {id:"jm98mu91",name:"ABB_SHUNT TRIP FOR E1-E6 (รุ่นเก่า)",cat:"Shunt Trip",baseUnit:"ตัว",packUnit:"ตัว",packQty:100.0,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"ro12va81",name:"Philips_Starter PHILIPS S10-P",cat:"Starter",baseUnit:"กล่อง",packUnit:"อัน",packQty:25.0,wPerBase:null,reorder:25.0,stock:25.0,note:""},
+  {id:"dl19ht80",name:"IDEC_SELECTOR SWITCH YW1S-2E10",cat:"Switch สวิตซ์",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"hv91ui66",name:"Panasonic_PANA_สวิตซ์ทางเดียว WEG 5001K WIDE",cat:"Switch สวิตซ์",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:10.0,stock:11.0,note:""},
+  {id:"cy34wn29",name:"Primus_Thermocouple K-FB-SSB-24S 2*7/0.2mm",cat:"Thermocouple",baseUnit:"เมตร",packUnit:"ม้วน",packQty:100.0,wPerBase:null,reorder:2.0,stock:0,note:""},
+  {id:"ls90nb13",name:"Primus_Thermocouple K Type TS -06(S4) 6x350",cat:"Thermocouple",baseUnit:"ตัว",packUnit:"ตัว",packQty:1.0,wPerBase:null,reorder:6.0,stock:0,note:""},
+  {id:"qv93eu50",name:"Cikachi_CIKACHI_BT3D-Y 220V",cat:"Timer",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:2.0,note:""},
+  {id:"zw39bs70",name:"Panasonic_PANA_Timer Switch TB 178NE5T",cat:"Timer",baseUnit:"อัน",packUnit:"อัน",packQty:1.0,wPerBase:null,reorder:1.0,stock:4.0,note:"NO Backup"},
+  {id:"xk75pz40",name:"Schneider_SHD_TIMER RE22R1QCMU",cat:"Timer",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"sj40vs45",name:"WIP_DIGITAL TIMER W-DT34 220V",cat:"Timer",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:4.0,note:""},
+  {id:"wh29yi56",name:"WIP_TIMER WT-34B 220V 4005-6",cat:"Timer",baseUnit:"ตัว",packUnit:"ตัว",packQty:1.0,wPerBase:null,reorder:0,stock:3.0,note:"3s,30s,3m,30m สีส้ม"},
+  {id:"zv98og14",name:"WIP_TIMER WT-34C 220V 4006-6",cat:"Timer",baseUnit:"ตัว",packUnit:"ตัว",packQty:1.0,wPerBase:null,reorder:0,stock:1.0,note:"6s,60s,6m,60m สีเขียว"},
+  {id:"cr76wo49",name:"ABB_TRIP ALARM CONTACT SK1-11",cat:"Trip Ararm Contactor",baseUnit:"ม้วน",packUnit:"ตัว",packQty:100.0,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"gz35td13",name:"SHINO_SWITCH POWER SUPPLY SS320 S-250-24",cat:"Power Supply ",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"dw63oc97",name:"TEND_TPWB5-22RG TOWER LIGHT 50 MM 220V พร้อม ออด",cat:"ไฟสัญญาณเตือน Tower Light ",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:1780.0,stock:0,note:""},
+  {id:"8760b031",name:"ท่ออ่อนกันน้ำ 1 1/2\"",cat:"อุปกรณ์ท่อ PVC",baseUnit:"เมตร",packUnit:"เมตร",packQty:1.0,wPerBase:null,reorder:0,stock:4.0,note:""},
+  {id:"9c8c348e",name:"ARR_ท่อลูกฟูก 20mm",cat:"อุปกรณ์ท่อ PVC",baseUnit:"เมตร",packUnit:"เมตร",packQty:1.0,wPerBase:null,reorder:0,stock:1.0,note:""},
+  {id:"f38c293e",name:"ยูโบลท์เหล็ก 1 1/2\" X 5/16",cat:"ยูโบลท์ U Bolt",baseUnit:"อัน",packUnit:"อัน",packQty:1.0,wPerBase:null,reorder:0,stock:1.0,note:""},
+  {id:"vu3Vo418",name:"Phelps Dodge_Thelps Dofge_THW 6 SQ.MM",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"เมตร",packQty:1.0,wPerBase:null,reorder:0,stock:0,note:"6"},
+  {id:"f82d2918",name:"ARR_กล่องพักสายไฟ 2ทาง PVC สีขาว",cat:"กล่องพักสายไฟ Junction Box",baseUnit:"อัน",packUnit:"อัน",packQty:1.0,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"af7bc54b",name:"ARR_กล่องพักสายไฟ 3ทาง PVC สีขาว",cat:"กล่องพักสายไฟ Junction Box",baseUnit:"อัน",packUnit:"อัน",packQty:1.0,wPerBase:null,reorder:0,stock:20.0,note:""},
+  {id:"7f9acef5",name:"Schneider_SHD_ตู้คอนซุมเมอร์ ยูนิต แบบ4ช่องวงจรย่อย",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1.0,wPerBase:null,reorder:0,stock:1.0,note:""},
+  {id:"7d87a0b2",name:"Schneider_SHD_BREAKER 2P 32A Q0232VSC10T",cat:"MCB Circuit Breaker",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:1.0,note:""},
+  {id:"f5cb7b67",name:"Schneider_SHD_BREAKER 1P16A Q0116VSC6T",cat:"MCB Circuit Breaker",baseUnit:"ตัว",packUnit:"ตัว",packQty:1,wPerBase:null,reorder:0,stock:4.0,note:""},
+  {id:"1eca17e8",name:"หัวงูเห่า 3/4.",cat:"หัวงูเห่า",baseUnit:"ตัว",packUnit:"ตัว",packQty:1.0,wPerBase:null,reorder:0,stock:3.0,note:""},
+  {id:"4b1ecf04",name:"XBK-LABEL Liycy 2x0.5 sq. mm.",cat:"สาย DATA",baseUnit:"เมตร",packUnit:"โรล",packQty:200.0,wPerBase:null,reorder:1.0,stock:1.0,note:"2x0.5 mm2"},
+  {id:"5124d8e3",name:"ตู้ไฟ Super LC Size#2",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1.0,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"f29c1e62",name:"แคล้มป์ ลูกตาล อลูมิเนียม #95-120 Clamp",cat:"Clamp แคล้มป์",baseUnit:"อัน",packUnit:"อัน",packQty:1.0,wPerBase:null,reorder:0,stock:3.0,note:""},
+  {id:"7887fdc8",name:"ABB_Overload TF42-35",cat:"Overload Relay",baseUnit:"อัน",packUnit:"อัน",packQty:1.0,wPerBase:null,reorder:0,stock:1.0,note:""},
+  {id:"6035bab2",name:"ตู้ชุดวัดอุณหภูมิ",cat:"ตู้ไฟ",baseUnit:"ตู้",packUnit:"ตู้",packQty:1,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"426c7bbe",name:"ABB_Auto Close 3P XT6N 800A",cat:"MCCB Circuit Breaker",baseUnit:"ชิ้น",packUnit:"ชิ้น",packQty:1,wPerBase:null,reorder:0,stock:1.0,note:""},
+  {id:"76a0582d",name:"ABB_MCCB XT6N 3P 36kA 800A Ekip Dip LS/1",cat:"MCCB Circuit Breaker",baseUnit:"ชิ้น",packUnit:"ชิ้น",packQty:1,wPerBase:null,reorder:0,stock:1.0,note:""},
+  {id:"e8e8db6b",name:"ABB_UVR-C XT6",cat:"MCCB Circuit Breaker",baseUnit:"ชิ้น",packUnit:"ชิ้น",packQty:1,wPerBase:null,reorder:0,stock:1.0,note:""},
+  {id:"6f5f9547",name:"ABB_XT6 Motor Operator Moe",cat:"MCCB Circuit Breaker",baseUnit:"ชิ้น",packUnit:"ชิ้น",packQty:1,wPerBase:null,reorder:0,stock:1.0,note:""},
+  {id:"450b5a2a",name:"ABB_Aux-S51-c XT6",cat:"Aux MCCB",baseUnit:"ชิ้น",packUnit:"ชิ้น",packQty:1,wPerBase:null,reorder:0,stock:1.0,note:""},
+  {id:"eb490b68",name:"ABB_Aux_C XT6 3Q 1SY",cat:"Aux MCCB",baseUnit:"ชิ้น",packUnit:"ชิ้น",packQty:1,wPerBase:null,reorder:0,stock:1.0,note:""},
+  {id:"180f39c1",name:"ABB_ATS 3P XT5N 320A",cat:"ATS MCCB",baseUnit:"ชิ้น",packUnit:"ชิ้น",packQty:1,wPerBase:null,reorder:0,stock:1.0,note:""},
+  {id:"32178602",name:"ABB_MCCB XT5N 3P 36kA 320A Ekip Dip LS/1",cat:"ไม่ระบุ",baseUnit:"ชิ้น",packUnit:"ชิ้น",packQty:1,wPerBase:null,reorder:0,stock:1.0,note:""},
+  {id:"b6d77edc",name:"ABB_Aux-C 3Q + 1SY XT5",cat:"ไม่ระบุ",baseUnit:"ชิ้น",packUnit:"ชิ้น",packQty:1,wPerBase:null,reorder:0,stock:1.0,note:""},
+  {id:"91b870b0",name:"ABB_XT5 Motor Operator Moe",cat:"ไม่ระบุ",baseUnit:"ชิ้น",packUnit:"ชิ้น",packQty:1,wPerBase:null,reorder:0,stock:1.0,note:""},
+  {id:"9655a8fd",name:"ABB_Mechanical Interlock XT5",cat:"Interlock MCCB",baseUnit:"ชิ้น",packUnit:"ชิ้น",packQty:1,wPerBase:null,reorder:0,stock:1.0,note:""},
+  {id:"7d74ffaf",name:"บัสบาร์ทองแดง Bus Bar 1\"X3/8\"",cat:"Bus Bar บัสบาร์",baseUnit:"ชิ้น",packUnit:"ชิ้น",packQty:1,wPerBase:null,reorder:0,stock:2.0,note:""},
+  {id:"0d163599",name:"บัสบาร์ ทองแดง Bus Bar 1\"X3/8\" 76cm.",cat:"Bus Bar บัสบาร์",baseUnit:"ชิ้น",packUnit:"ชิ้น",packQty:1,wPerBase:null,reorder:0,stock:2.0,note:""},
+  {id:"e71786a6",name:"บัสบาร์ ทองแดง Bus Bar 1\"X3/8\" 84cm.",cat:"Bus Bar บัสบาร์",baseUnit:"ชิ้น",packUnit:"ชิ้น",packQty:1,wPerBase:null,reorder:0,stock:2.0,note:""},
+  {id:"cd845188",name:"น็อต Nut M6X20",cat:"น็อต Nut & Bolt",baseUnit:"ชิ้น",packUnit:"ชิ้น",packQty:1,wPerBase:null,reorder:0,stock:50.0,note:""},
+  {id:"5917778b",name:"น็อต Nut M8X25",cat:"น็อต Nut & Bolt",baseUnit:"ชิ้น",packUnit:"ชิ้น",packQty:1,wPerBase:null,reorder:0,stock:50.0,note:""},
+  {id:"851d2746",name:"อิฐบล็อก",cat:"อิฐบล็อก",baseUnit:"ชิ้น",packUnit:"ชิ้น",packQty:1,wPerBase:null,reorder:6.0,stock:0,note:""},
+  {id:"4ca9fdda",name:"แคล้มป์ ปะกับ พีจี 2สกรู 16-70mm.",cat:"Clamp แคล้มป์",baseUnit:"ชิ้น",packUnit:"ชิ้น",packQty:1,wPerBase:null,reorder:0,stock:5.0,note:""},
+  {id:"5er26ad8",name:"แคล้มป์ ปะกับ พีจี 3สกรู อลูมิเนียม AL70-185mm.",cat:"Clamp แคล้มป์",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:10.0,note:""},
+  {id:"6ga85es2",name:"แคล้มป์ ปะกับ พีจี 3สกรู อลูมิเนียม AL95-240mm.",cat:"Clamp แคล้มป์",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:10.0,note:""},
+  {id:"oz79ev54",name:"ท่อร้อยสายไฟ PVC สีเหลือง 40MM 1 1/2\"",cat:"อุปกรณ์ท่อ PVC",baseUnit:"เส้น",packUnit:"เส้น",packQty:1,wPerBase:null,reorder:0,stock:0,note:"40 MM 1 1/2 \""},
+  {id:"800e8a87",name:"ท่อ PVC สีเหลือง 3/4\" KS",cat:"อุปกรณ์ท่อ PVC",baseUnit:"เส้น",packUnit:"เส้น",packQty:1,wPerBase:null,reorder:0,stock:17.0,note:""},
+  {id:"210ea0f5",name:"ท่อ PVC สีเหลือง 1\" KS",cat:"อุปกรณ์ท่อ PVC",baseUnit:"เส้น",packUnit:"เส้น",packQty:1,wPerBase:null,reorder:0,stock:4.0,note:""},
+  {id:"3152fcb5",name:"แคล้มป์ ลูกตาล อลูมิเนียม #50 Clamp",cat:"Clamp แคล้มป์",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:4.0,note:""},
+  {id:"64f0f7b9",name:"แคล้มป์ ก้ามปู PVC สีเหลือง 3/4\"",cat:"Clamp แคล้มป์",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:50.0,note:""},
+  {id:"cb488a45",name:"แคล้มป์ ก้ามปู PVC สีเหลือง 1\"",cat:"Clamp แคล้มป์",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:15.0,note:""},
+  {id:"cx17lo4e",name:"ท่อต่อตรง PVC สีขาว 1 1/2\"",cat:"ท่อ PVC",baseUnit:"อัน",packUnit:"อัน",packQty:1.0,wPerBase:null,reorder:0,stock:0,note:""},
+  {id:"72d7968f",name:"ข้อต่อตรง PVC สีเหลือง 3/4\"",cat:"อุปกรณ์ท่อ PVC",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:17.0,note:""},
+  {id:"a77f9f02",name:"ข้อต่อตรง PVC สีเหลือง 1\"",cat:"อุปกรณ์ท่อ PVC",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:6.0,note:""},
+  {id:"35av61f5",name:"BCC_THW_A #16 SQ.MM.",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"เมตร",packQty:1,wPerBase:null,reorder:0,stock:35.0,note:""},
+  {id:"1fc7243e",name:"BCC_THW_A #35 SQ.MM.",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"เมตร",packQty:1,wPerBase:null,reorder:0,stock:100.0,note:""},
+  {id:"fee06b49",name:"BCC_VCT #4X4 SQ.MM.",cat:"สายไฟ",baseUnit:"เมตร",packUnit:"เมตร",packQty:1,wPerBase:null,reorder:0,stock:30.0,note:""},
+  {id:"33vd98ad",name:"ARR_ท่อลูกฟูก PVC สีเหลือง 3/4\"",cat:"อุปกรณ์ท่อ PVC",baseUnit:"เมตร",packUnit:"เมตร",packQty:1.0,wPerBase:null,reorder:0,stock:1.0,note:""},
+  {id:"66fg6j47",name:"ARR_ท่อลูกฟูก PVC สีเหลือง 1\"",cat:"อุปกรณ์ท่อ PVC",baseUnit:"เมตร",packUnit:"เมตร",packQty:1.0,wPerBase:null,reorder:0,stock:1.0,note:""},
+  {id:"22e8c9c1",name:"เต๋าเซรามิก 15A (Ceramic Terminal Block) ",cat:"เทอร์มินอล Terminal ตัวเชื่อมต่อ",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:10.0,stock:10.0,note:"15A"},
+  {id:"2dl65cw8",name:"เต๋าเซรามิก 30A (Ceramic Terminal Block)",cat:"เทอร์มินอล Terminal ตัวเชื่อมต่อ",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:10.0,stock:10.0,note:"30A"},
+  {id:"d556dg4b",name:"เต๋าเซรามิก 32A (Ceramic Terminal Block)",cat:"เทอร์มินอล Terminal ตัวเชื่อมต่อ",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:10.0,stock:10.0,note:"32A"},
+  {id:"56ar87gh",name:"เทอร์มินอล 3 ช่อง (Terminal Block 3ช่อง)",cat:"เทอร์มินอล Terminal ตัวเชื่อมต่อ",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:5.0,note:"32A"},
+  {id:"61tc44kq",name:"เทอร์มินอล 6 ช่อง (Terminal Block 6 ช่อง)",cat:"เทอร์มินอล Terminal ตัวเชื่อมต่อ",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:7.0,note:"32A"},
+  {id:"63mo78en",name:"เทอร์มินอล 12 ช่อง (Terminal Block 12 ช่อง)",cat:"เทอร์มินอล Terminal ตัวเชื่อมต่อ",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:5.0,note:"32A"},
+  {id:"61tc44kq",name:"เทอร์มินอล 6 ช่อง (Terminal Block 6 ช่อง)",cat:"เทอร์มินอล Terminal ตัวเชื่อมต่อ",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:7.0,note:"32A"},
+  {id:"63mo78en",name:"เทอร์มินอล 12 ช่อง (Terminal Block 12 ช่อง)",cat:"เทอร์มินอล Terminal ตัวเชื่อมต่อ",baseUnit:"อัน",packUnit:"อัน",packQty:1,wPerBase:null,reorder:0,stock:5.0,note:"32A"}
 ];
 let JOBS = [
   {id:"JOB-001",name:"ติดตั้งระบบไฟฟ้าโรงงาน A",site:"นิคมอุตสาหกรรม อมตะ",pm:"วิชัย",  due:"2025-04-30",status:"open"},
@@ -679,6 +1302,7 @@ function switchPage(n){
   document.getElementById("page-"+n).classList.add("active");
   document.getElementById("nav-"+n).classList.add("active");
   if(n==="stock")renderStock();
+  if(n==="prods")renderProds();
   if(n==="history")renderHistory();
   if(n==="jobs")renderJobs();
   if(n==="export")initExportPage();
@@ -1177,8 +1801,209 @@ function closeScanner(){document.getElementById("sovl").classList.remove("open")
 function manBC(){const c=document.getElementById("mbc").value.trim().toUpperCase();const p=PRODS.find(x=>x.id===c);if(p){closeScanner();selProd_(p.id);toast("พบสินค้า: "+p.id);}else toast("ไม่พบรหัส: "+c,true);}
 document.getElementById("mbc").addEventListener("keydown",e=>{if(e.key==="Enter")manBC();});
 
+
+// ══════════════════════════════════════════════════════════
+// AUTO-LOAD PRODUCTS FROM SHEETS ON STARTUP
+// ══════════════════════════════════════════════════════════
+async function autoLoadProducts() {
+  if (!APPS_SCRIPT_URL) return; // ไม่มี URL → ใช้ข้อมูลในไฟล์
+  const bar = document.getElementById('autoload-bar');
+  if (bar) {
+    bar.style.display = 'flex';
+    bar.className = 'autoload-bar loading';
+    document.getElementById('autoload-icon').textContent = '⟳';
+    document.getElementById('autoload-msg').textContent = 'กำลังโหลดสินค้าจาก Google Sheets...';
+  }
+  try {
+    const r = await apiGet({ action: 'getProducts' });
+    if (r.ok && r.data && r.data.length > 0) {
+      // replace PRODS with fresh data from Sheets
+      PRODS.length = 0;
+      r.data.forEach(p => {
+        PRODS.push({
+          id:       p.id,
+          name:     p.name,
+          cat:      p.cat || 'ไม่ระบุ',
+          baseUnit: p.baseUnit || 'ชิ้น',
+          packUnit: p.packUnit || p.baseUnit || 'ชิ้น',
+          packQty:  parseFloat(p.packQty) || 1,
+          wPerBase: p.wPerBase ? parseFloat(p.wPerBase) : null,
+          reorder:  parseFloat(p.reorder) || 0,
+          stock:    parseFloat(p.stock) || 0,
+          note:     p.note || '',
+        });
+      });
+      if (bar) {
+        bar.className = 'autoload-bar done';
+        document.getElementById('autoload-icon').textContent = '✓';
+        document.getElementById('autoload-msg').textContent = 'โหลดสินค้า ' + PRODS.length + ' รายการจาก Sheets แล้ว';
+        setTimeout(() => { bar.style.display = 'none'; }, 3000);
+      }
+    }
+  } catch(e) {
+    if (bar) {
+      bar.className = 'autoload-bar err';
+      document.getElementById('autoload-icon').textContent = '✗';
+      document.getElementById('autoload-msg').textContent = 'โหลดสินค้าไม่ได้ — ใช้ข้อมูลในไฟล์แทน';
+      setTimeout(() => { bar.style.display = 'none'; }, 4000);
+    }
+  }
+}
+
+// ══════════════════════════════════════════════════════════
+// PRODUCTS PAGE
+// ══════════════════════════════════════════════════════════
+let prodFilter = '';
+
+function renderProds(f) {
+  if (f !== undefined) prodFilter = f;
+  const t = prodFilter.toLowerCase();
+  const items = PRODS.filter(p =>
+    !t ||
+    p.id.toLowerCase().includes(t) ||
+    p.name.toLowerCase().includes(t) ||
+    p.cat.toLowerCase().includes(t)
+  );
+  document.getElementById('prod-count').textContent =
+    `แสดง ${items.length} จาก ${PRODS.length} รายการ`;
+  const tbody = document.getElementById('prod-tbody');
+  tbody.innerHTML = items.map(p => {
+    const sc = p.stock <= 0 ? 'bd' : p.stock <= p.reorder ? 'wn' : 'ok';
+    return `<tr>
+      <td>
+        <div class="pid">${p.id}</div>
+        <div class="pname" title="${p.name}">${p.name}</div>
+      </td>
+      <td><div class="pcat">${p.cat}</div></td>
+      <td class="pstock"><span class="${sc}">${p.stock.toLocaleString('th-TH')}</span></td>
+      <td style="font-size:11px;color:var(--muted)">${p.baseUnit}</td>
+      <td style="white-space:nowrap">
+        <button class="tbl-edit" onclick="openProdModal('${p.id}')">แก้ไข</button>
+        <button class="tbl-del"  onclick="confirmDelProd('${p.id}')">ลบ</button>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px">ไม่พบสินค้า</td></tr>';
+}
+
+function filterProds(v) { renderProds(v); }
+
+// ── MODAL ──
+let modalMode = 'add'; // 'add' | 'edit'
+
+function openProdModal(id) {
+  modalMode = id ? 'edit' : 'add';
+  document.getElementById('modal-heading').textContent = id ? 'แก้ไขสินค้า' : 'เพิ่มสินค้าใหม่';
+  document.getElementById('m-editid').value = id || '';
+
+  if (id) {
+    const p = PRODS.find(x => x.id === id);
+    if (!p) return;
+    document.getElementById('m-id').value       = p.id;
+    document.getElementById('m-id').disabled    = true; // ไม่ให้แก้ ID
+    document.getElementById('m-name').value     = p.name;
+    document.getElementById('m-cat').value      = p.cat;
+    document.getElementById('m-brand').value    = '';
+    document.getElementById('m-baseunit').value = p.baseUnit;
+    document.getElementById('m-packunit').value = p.packUnit;
+    document.getElementById('m-packqty').value  = p.packQty;
+    document.getElementById('m-reorder').value  = p.reorder;
+    document.getElementById('m-wperbase').value = p.wPerBase || '';
+    document.getElementById('m-note').value     = p.note || '';
+  } else {
+    // clear form
+    ['m-id','m-name','m-cat','m-brand','m-baseunit','m-packunit','m-note','m-wperbase'].forEach(x =>
+      document.getElementById(x).value = ''
+    );
+    document.getElementById('m-id').disabled   = false;
+    document.getElementById('m-packqty').value  = '1';
+    document.getElementById('m-reorder').value  = '0';
+  }
+  document.getElementById('prod-modal').classList.add('open');
+}
+
+function closeProdModal() {
+  document.getElementById('prod-modal').classList.remove('open');
+}
+
+async function saveProdModal() {
+  const id       = document.getElementById('m-id').value.trim();
+  const name     = document.getElementById('m-name').value.trim();
+  const cat      = document.getElementById('m-cat').value.trim();
+  const brand    = document.getElementById('m-brand').value.trim();
+  const baseUnit = document.getElementById('m-baseunit').value.trim();
+  const packUnit = document.getElementById('m-packunit').value.trim();
+  const packQty  = parseFloat(document.getElementById('m-packqty').value) || 1;
+  const reorder  = parseFloat(document.getElementById('m-reorder').value) || 0;
+  const wPerBase = parseFloat(document.getElementById('m-wperbase').value) || null;
+  const note     = document.getElementById('m-note').value.trim();
+
+  if (!id)       { toast('กรุณากรอกรหัสสินค้า', true); return; }
+  if (!name)     { toast('กรุณากรอกชื่อสินค้า', true); return; }
+  if (!baseUnit) { toast('กรุณาระบุหน่วยฐาน', true); return; }
+
+  const prod = { id, name, cat: cat||'ไม่ระบุ', brand, baseUnit,
+    packUnit: packUnit||baseUnit, packQty, reorder, wPerBase, note, stock: 0 };
+
+  if (modalMode === 'add') {
+    // check duplicate locally
+    if (PRODS.find(p => p.id === id)) { toast('รหัสสินค้านี้มีอยู่แล้ว', true); return; }
+    PRODS.unshift(prod);
+    // sync to Sheets
+    if (APPS_SCRIPT_URL) {
+      try {
+        const r = await apiPost({ action: 'addProduct', data: prod });
+        if (!r.ok) toast('บันทึกลง Sheets ไม่ได้: ' + r.error, true);
+        else toast('✓ เพิ่มสินค้าแล้ว — sync ขึ้น Sheets สำเร็จ');
+      } catch(e) { toast('✓ เพิ่มแล้วในเครื่อง (Sheets ไม่ได้)'); }
+    } else {
+      toast('✓ เพิ่มสินค้าแล้ว (กด Sync เพื่ออัปโหลด)');
+    }
+  } else {
+    // edit
+    const idx = PRODS.findIndex(p => p.id === id);
+    if (idx >= 0) Object.assign(PRODS[idx], prod);
+    if (APPS_SCRIPT_URL) {
+      try {
+        const r = await apiPost({ action: 'updateProduct', data: prod });
+        if (!r.ok) toast('อัปเดต Sheets ไม่ได้: ' + r.error, true);
+        else toast('✓ อัปเดตสินค้าแล้ว');
+      } catch(e) { toast('✓ อัปเดตแล้วในเครื่อง'); }
+    } else {
+      toast('✓ อัปเดตสินค้าแล้ว');
+    }
+  }
+  closeProdModal();
+  renderProds();
+}
+
+async function confirmDelProd(id) {
+  const p = PRODS.find(x => x.id === id);
+  if (!p) return;
+  if (!confirm(`ต้องการลบ "${p.name}" (${id}) ?
+สินค้าจะถูกทำเครื่องหมายว่า Inactive ใน Sheets`)) return;
+  // remove locally
+  const idx = PRODS.findIndex(x => x.id === id);
+  if (idx >= 0) PRODS.splice(idx, 1);
+  // sync to Sheets
+  if (APPS_SCRIPT_URL) {
+    try {
+      await apiPost({ action: 'deleteProduct', data: {}, jobId: undefined });
+      // note: deleteProduct uses productId param
+      const url = new URL(APPS_SCRIPT_URL);
+      url.searchParams.set('action', 'deleteProduct');
+      url.searchParams.set('productId', id);
+      await fetch(url.toString(), { redirect: 'follow' });
+      toast('✓ ลบสินค้าแล้ว (Inactive ใน Sheets)');
+    } catch(e) { toast('✓ ลบแล้วในเครื่อง'); }
+  } else {
+    toast('✓ ลบสินค้าแล้ว');
+  }
+  renderProds();
+}
+
 // init
 updPendingBadge();
+autoLoadProducts();
 
 // ══════════════════════════════════════════════════════════
 // CATEGORY BROWSE
