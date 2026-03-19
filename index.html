@@ -680,7 +680,14 @@ select.fi option{background:var(--surface2)}
       <button class="modal-close" onclick="closeProdModal()">✕</button>
     </div>
     <div class="modal-label">รหัสสินค้า *</div>
-    <input type="text" class="fi" id="m-id" placeholder="เช่น W005, P010..." style="font-size:13px"/>
+    <div style="display:flex;gap:8px;align-items:center">
+      <input type="text" class="fi" id="m-id" placeholder="รหัส 8 หลัก..." style="font-size:13px;font-family:var(--mono);flex:1"/>
+      <button type="button" id="m-gen-btn" onclick="document.getElementById('m-id').value=genProductId()"
+        style="padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--rsm);color:var(--accent);font-size:12px;cursor:pointer;white-space:nowrap;font-family:var(--font)">
+        🎲 สุ่มรหัส
+      </button>
+    </div>
+    <div style="font-size:10px;color:var(--muted);margin-top:3px">รูปแบบ: ตัวอักษร+ตัวเลข 8 หลัก เช่น dm51xv65</div>
     <div class="modal-label">ชื่อสินค้า *</div>
     <input type="text" class="fi" id="m-name" placeholder="ชื่อเต็ม..." style="font-size:13px"/>
     <div class="modal-row" style="margin-top:8px">
@@ -1890,6 +1897,16 @@ function filterProds(v) { renderProds(v); }
 // ── MODAL ──
 let modalMode = 'add'; // 'add' | 'edit'
 
+
+// ── Random 8-char ID (same format as existing data) ──────────
+function genProductId() {
+  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  let id = '';
+  for (let i = 0; i < 8; i++)
+    id += chars[Math.floor(Math.random() * chars.length)];
+  // make sure not duplicate
+  return PRODS.find(p => p.id === id) ? genProductId() : id;
+}
 function openProdModal(id) {
   modalMode = id ? 'edit' : 'add';
   document.getElementById('modal-heading').textContent = id ? 'แก้ไขสินค้า' : 'เพิ่มสินค้าใหม่';
@@ -1899,7 +1916,8 @@ function openProdModal(id) {
     const p = PRODS.find(x => x.id === id);
     if (!p) return;
     document.getElementById('m-id').value       = p.id;
-    document.getElementById('m-id').disabled    = true; // ไม่ให้แก้ ID
+    document.getElementById('m-id').disabled    = true;
+    document.getElementById('m-gen-btn').style.display = 'none';
     document.getElementById('m-name').value     = p.name;
     document.getElementById('m-cat').value      = p.cat;
     document.getElementById('m-brand').value    = '';
@@ -1910,13 +1928,15 @@ function openProdModal(id) {
     document.getElementById('m-wperbase').value = p.wPerBase || '';
     document.getElementById('m-note').value     = p.note || '';
   } else {
-    // clear form
-    ['m-id','m-name','m-cat','m-brand','m-baseunit','m-packunit','m-note','m-wperbase'].forEach(x =>
+    // clear form + auto-generate ID
+    ['m-name','m-cat','m-brand','m-baseunit','m-packunit','m-note','m-wperbase'].forEach(x =>
       document.getElementById(x).value = ''
     );
+    document.getElementById('m-id').value      = genProductId(); // auto random
     document.getElementById('m-id').disabled   = false;
     document.getElementById('m-packqty').value  = '1';
     document.getElementById('m-reorder').value  = '0';
+    document.getElementById('m-gen-btn').style.display = 'inline-block';
   }
   document.getElementById('prod-modal').classList.add('open');
 }
